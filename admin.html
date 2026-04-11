@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -63,7 +64,7 @@
 </head>
 <body class="pb-10">
 
-    <div id="global-loader">
+    <div id="global-loader" class="hidden">
         <div class="w-12 h-12 border-4 border-themeRed/30 border-t-themeRed rounded-full animate-spin"></div>
         <p class="text-white font-bold mt-4 animate-pulse" id="loader-text">جاري التحميل...</p>
     </div>
@@ -72,23 +73,17 @@
     <div id="toast-container"></div>
 
     <!-- ================= AUTH VIEW (LOGIN / REGISTER) ================= -->
-    <section id="view-auth" class="view-section min-h-screen items-center justify-center p-4">
+    <section id="view-auth" class="view-section active min-h-screen items-center justify-center p-4">
         <div class="app-card w-full max-w-sm p-8 border-t-4 border-t-themeRed shadow-[0_20px_50px_rgba(239,68,68,0.15)] text-center">
-            <!-- لوجو الموقع الجديد في صفحة تسجيل الدخول -->
             <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" alt="HKOMA Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto shadow-lg border border-white/10 mb-4">
             
-            <!-- نموذج تسجيل الدخول -->
             <div id="form-login-container" class="auth-form-container">
                 <h1 class="text-xl font-black text-white mb-1">تسجيل الدخول</h1>
                 <p class="text-xs text-gray-400 mb-6">قم بتسجيل الدخول للوصول للوحة التحكم</p>
                 
                 <form id="login-form" class="space-y-4">
-                    <div>
-                        <input type="email" id="login-email" class="admin-input text-left" placeholder="البريد الإلكتروني" required dir="ltr">
-                    </div>
-                    <div>
-                        <input type="password" id="login-password" class="admin-input text-center tracking-widest text-lg" placeholder="••••••••" required>
-                    </div>
+                    <div><input type="email" id="login-email" class="admin-input text-left" placeholder="البريد الإلكتروني" required dir="ltr"></div>
+                    <div><input type="password" id="login-password" class="admin-input text-center tracking-widest text-lg" placeholder="••••••••" required></div>
                     <button type="submit" id="btn-login-submit" class="btn-press w-full bg-themeRed hover:bg-red-600 py-3 rounded-xl text-sm font-bold text-white shadow-[0_4px_15px_rgba(239,68,68,0.3)] flex justify-center items-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i> دخول
                     </button>
@@ -98,18 +93,13 @@
                 </form>
             </div>
 
-            <!-- نموذج إنشاء حساب -->
             <div id="form-register-container" class="auth-form-container hidden-form">
                 <h1 class="text-xl font-black text-white mb-1">إنشاء حساب أدمن</h1>
                 <p class="text-xs text-gray-400 mb-6">أنشئ حسابك وانتظر موافقة الإدارة</p>
                 
                 <form id="register-form" class="space-y-4">
-                    <div>
-                        <input type="email" id="reg-email" class="admin-input text-left" placeholder="البريد الإلكتروني" required dir="ltr">
-                    </div>
-                    <div>
-                        <input type="password" id="reg-password" class="admin-input text-center tracking-widest text-lg" placeholder="كلمة المرور (6 أحرف على الأقل)" required minlength="6">
-                    </div>
+                    <div><input type="email" id="reg-email" class="admin-input text-left" placeholder="البريد الإلكتروني" required dir="ltr"></div>
+                    <div><input type="password" id="reg-password" class="admin-input text-center tracking-widest text-lg" placeholder="كلمة المرور (6 أحرف على الأقل)" required minlength="6"></div>
                     <button type="submit" id="btn-reg-submit" class="btn-press w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-xl text-sm font-bold text-white shadow-[0_4px_15px_rgba(37,99,235,0.3)] flex justify-center items-center gap-2">
                         <i class="fa-solid fa-user-plus"></i> إنشاء الحساب
                     </button>
@@ -125,7 +115,6 @@
 
     <!-- ================= DASHBOARD VIEW ================= -->
     <section id="view-dashboard" class="view-section max-w-5xl mx-auto p-4 pt-6">
-        <!-- Header -->
         <header class="flex justify-between items-center bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4 mb-6">
             <div class="flex items-center gap-3">
                 <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-white/10">
@@ -137,20 +126,17 @@
             </div>
         </header>
 
-        <!-- Stats -->
         <div class="grid grid-cols-3 gap-3 mb-6">
             <div class="app-card p-4 text-center border-b-2 border-b-blue-500"><i class="fa-regular fa-gem text-blue-400 text-xl mb-2"></i><h3 class="text-2xl font-black text-white" id="stat-ff-id">0</h3><p class="text-[10px] text-gray-400 font-bold">باقات الـ ID</p></div>
             <div class="app-card p-4 text-center border-b-2 border-b-red-500"><i class="fa-solid fa-user-lock text-red-400 text-xl mb-2"></i><h3 class="text-2xl font-black text-white" id="stat-ff-acc">0</h3><p class="text-[10px] text-gray-400 font-bold">باقات الحساب</p></div>
             <div class="app-card p-4 text-center border-b-2 border-b-green-500"><i class="fa-solid fa-shield text-green-400 text-xl mb-2"></i><h3 class="text-2xl font-black text-white" id="stat-accounts">0</h3><p class="text-[10px] text-gray-400 font-bold">حسابات للبيع</p></div>
         </div>
 
-        <!-- Action Bar -->
         <div class="flex justify-between items-center mb-4">
             <h2 class="text-lg font-bold text-white">المنتجات الحالية</h2>
             <button onclick="openModal('add')" class="btn-press bg-themeRed hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-bold text-white shadow-[0_4px_15px_rgba(239,68,68,0.3)] flex items-center gap-2"><i class="fa-solid fa-plus"></i> إضافة منتج جديد</button>
         </div>
 
-        <!-- Filters -->
         <div class="flex gap-2 mb-4 overflow-x-auto hide-scrollbar">
             <button onclick="filterList('all')" class="cat-filter active bg-white/10 text-white px-3 py-1 rounded-full text-xs font-bold border border-white/20 whitespace-nowrap">الكل</button>
             <button onclick="filterList('ff-id')" class="cat-filter bg-black/40 text-gray-400 px-3 py-1 rounded-full text-xs font-bold border border-white/5 whitespace-nowrap">جواهر ID</button>
@@ -158,7 +144,6 @@
             <button onclick="filterList('accounts')" class="cat-filter bg-black/40 text-gray-400 px-3 py-1 rounded-full text-xs font-bold border border-white/5 whitespace-nowrap">حسابات للبيع</button>
         </div>
 
-        <!-- Products List -->
         <div id="products-list" class="flex flex-col gap-3"></div>
     </section>
 
@@ -173,7 +158,6 @@
             <div class="p-4 overflow-y-auto hide-scrollbar">
                 <form id="product-form" class="space-y-4">
                     <input type="hidden" id="prod-id">
-                    
                     <div>
                         <label class="admin-label">قسم المنتج</label>
                         <select id="prod-cat" class="admin-input w-full" required onchange="toggleFormFields()">
@@ -182,22 +166,18 @@
                             <option value="accounts">حسابات للبيع</option>
                         </select>
                     </div>
-
                     <div>
                         <label class="admin-label" id="label-name">اسم الباقة / عنوان الحساب</label>
                         <input type="text" id="prod-name" class="admin-input w-full" placeholder="مثال: شحن 110 جوهرة" required>
                     </div>
-
                     <div id="group-amount">
                         <label class="admin-label">كمية الجواهر (رقم فقط)</label>
                         <input type="text" id="prod-amount" class="admin-input w-full" placeholder="مثال: 110">
                     </div>
-
                     <div>
                         <label class="admin-label">السعر (بالجنيه المصري)</label>
                         <input type="number" id="prod-price" class="admin-input w-full" placeholder="مثال: 50" required>
                     </div>
-
                     <div id="group-account-details" class="space-y-4 hidden border-t border-white/10 pt-4 mt-2">
                         <div>
                             <label class="admin-label">رابط صورة الحساب</label>
@@ -256,12 +236,53 @@
         let products = [];
         let isEditMode = false;
         let currentFilter = 'all';
+        let authUnsubscribe = null; // متغير لحفظ دالة إيقاف المراقب
 
-        // --- AUTH LOGIC (LOGIN & REGISTER) ---
+        // --- AUTH LOGIC ---
         window.toggleAuthForms = () => {
             document.getElementById('form-login-container').classList.toggle('hidden-form');
             document.getElementById('form-register-container').classList.toggle('hidden-form');
         };
+
+        // دالة تفعيل مراقب الدخول
+        function setupAuthListener() {
+            if (authUnsubscribe) authUnsubscribe(); // إيقاف المراقب القديم إن وجد
+            
+            authUnsubscribe = onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    showLoader('جاري التحقق من صلاحياتك...');
+                    try {
+                        const docRef = doc(db, "admins", user.uid);
+                        const docSnap = await getDoc(docRef);
+
+                        if (docSnap.exists() && docSnap.data().isApproved === true) {
+                            document.getElementById('admin-email-display').innerText = user.email.split('@')[0];
+                            document.getElementById('view-auth').classList.remove('active');
+                            document.getElementById('view-dashboard').classList.add('active');
+                            fetchProducts(); 
+                        } else {
+                            await signOut(auth);
+                            showToast('حسابك قيد المراجعة، يرجى الانتظار حتى يتم تفعيلك من الإدارة.', 'warning');
+                            showAuthScreen();
+                        }
+                    } catch (error) {
+                        await signOut(auth);
+                        showAuthScreen();
+                    }
+                } else {
+                    showAuthScreen();
+                }
+            });
+        }
+
+        // تشغيل المراقب عند بداية تحميل الصفحة
+        setupAuthListener();
+
+        function showAuthScreen() {
+            hideLoader();
+            document.getElementById('view-dashboard').classList.remove('active');
+            document.getElementById('view-auth').classList.add('active');
+        }
 
         // تسجيل الدخول
         document.getElementById('login-form').addEventListener('submit', async (e) => {
@@ -282,7 +303,7 @@
             }
         });
 
-        // إنشاء حساب
+        // إنشاء الحساب (تم حل مشكلة التداخل هنا)
         document.getElementById('register-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('reg-email').value.trim();
@@ -292,71 +313,50 @@
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإنشاء...';
             btn.disabled = true;
 
+            // 1. إيقاف مراقب الدخول تماماً لمنعه من مقاطعة عملية التسجيل
+            if (authUnsubscribe) {
+                authUnsubscribe();
+                authUnsubscribe = null;
+            }
+
             try {
+                // 2. إنشاء المستخدم الجديد في Auth
                 const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
                 const user = userCredential.user;
 
+                // 3. كتابة البيانات في Firestore فوراً وبدون مقاطعة
                 await setDoc(doc(db, "admins", user.uid), {
                     email: email,
-                    isApproved: false,
+                    isApproved: false, // القواعد الخاصة بك تتطلب أن تكون False
                     createdAt: new Date().toISOString()
                 });
 
+                // 4. تسجيل الخروج بعد الانتهاء من الحفظ
                 await signOut(auth);
 
-                showToast('تم إنشاء الحساب! انتظر حتى يتم تفعيلك كأدمن من قِبل الإدارة.', 'success');
+                showToast('تم إنشاء الحساب! انتظر الموافقة من الإدارة.', 'success');
                 toggleAuthForms(); 
                 document.getElementById('register-form').reset();
             } catch (error) {
-                if(error.code === 'auth/email-already-in-use') showToast('هذا البريد مسجل مسبقاً', 'error');
-                else showToast('حدث خطأ أثناء الإنشاء', 'error');
+                console.error("خطأ الإنشاء:", error);
+                if (error.code === 'auth/email-already-in-use') {
+                    showToast('هذا البريد مسجل مسبقاً', 'error');
+                } else {
+                    showToast('حدث خطأ: ' + error.message, 'error'); // إظهار الخطأ الدقيق إن وُجد
+                }
             } finally {
+                // 5. إعادة تشغيل مراقب الدخول بعد انتهاء العملية
+                setupAuthListener();
                 btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> إنشاء الحساب';
                 btn.disabled = false;
             }
         });
 
-        // تسجيل الخروج
+        // تسجيل الخروج من لوحة التحكم
         document.getElementById('btn-logout').addEventListener('click', async () => {
             showLoader('جاري تسجيل الخروج...');
             await signOut(auth);
         });
-
-        // مراقبة حالة الدخول 
-        onAuthStateChanged(auth, async (user) => {
-            if (user) {
-                showLoader('جاري التحقق من صلاحياتك...');
-                try {
-                    const docRef = doc(db, "admins", user.uid);
-                    const docSnap = await getDoc(docRef);
-
-                    if (docSnap.exists() && docSnap.data().isApproved === true) {
-                        document.getElementById('admin-email-display').innerText = user.email.split('@')[0];
-                        document.getElementById('view-auth').classList.remove('active');
-                        document.getElementById('view-dashboard').classList.add('active');
-                        fetchProducts(); 
-                    } else {
-                        await signOut(auth);
-                        showToast('حسابك قيد المراجعة، يرجى الانتظار حتى يتم تفعيلك من الإدارة.', 'warning');
-                        showAuthScreen();
-                    }
-                } catch (error) {
-                    await signOut(auth);
-                    showToast('حدث خطأ في قراءة الصلاحيات', 'error');
-                    showAuthScreen();
-                }
-            } else {
-                showAuthScreen();
-            }
-        });
-
-        function showAuthScreen() {
-            hideLoader();
-            document.getElementById('view-dashboard').classList.remove('active');
-            document.getElementById('view-auth').classList.add('active');
-            document.getElementById('btn-login-submit').innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول';
-            document.getElementById('btn-login-submit').disabled = false;
-        }
 
         // --- STORE DATA LOGIC ---
         async function fetchProducts() {
@@ -429,9 +429,7 @@
                             <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white border-x border-white/10 bg-white/5" title="الترتيب الحالي">${p.order || 0}</span>
                             <button onclick="changeOrder('${p.id}', ${p.order || 0}, 1)" class="btn-press w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10" title="إنزال لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
                         </div>
-                        
                         <div class="h-6 w-px bg-white/10 mx-1"></div>
-
                         <button onclick="toggleHot('${p.id}', ${!!p.isHot})" class="btn-press w-8 h-8 rounded border ${starClass} flex items-center justify-center transition-all" title="إضافة/إزالة من الأكثر طلباً"><i class="fa-solid fa-star text-xs"></i></button>
                         <button onclick="editProduct('${p.id}')" class="btn-press w-8 h-8 rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border border-blue-500/20 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
                         <button onclick="deleteProduct('${p.id}')" class="btn-press w-8 h-8 rounded bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
