@@ -1,6 +1,4 @@
-
-    <script>
-        // --- PWA Initialization ---
+  // --- PWA Initialization ---
         const manifest = {
             "name": "HKOMA √ STORE",
             "short_name": "HKOMA",
@@ -279,4 +277,3 @@
             initScrollAnimations(); 
             updateCartUI(); 
         });
-    </script>
