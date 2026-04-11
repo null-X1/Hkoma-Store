@@ -74,7 +74,8 @@
     <!-- ================= AUTH VIEW (LOGIN / REGISTER) ================= -->
     <section id="view-auth" class="view-section min-h-screen items-center justify-center p-4">
         <div class="app-card w-full max-w-sm p-8 border-t-4 border-t-themeRed shadow-[0_20px_50px_rgba(239,68,68,0.15)] text-center">
-            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-red-900 mx-auto flex items-center justify-center text-white font-black text-3xl shadow-lg border border-white/10 mb-4">H</div>
+            <!-- لوجو الموقع الجديد في صفحة تسجيل الدخول -->
+            <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" alt="HKOMA Logo" class="w-20 h-20 rounded-2xl object-cover mx-auto shadow-lg border border-white/10 mb-4">
             
             <!-- نموذج تسجيل الدخول -->
             <div id="form-login-container" class="auth-form-container">
@@ -127,7 +128,7 @@
         <!-- Header -->
         <header class="flex justify-between items-center bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4 mb-6">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-themeRed/20 flex items-center justify-center text-themeRed border border-themeRed/30"><i class="fa-solid fa-shield-halved text-lg"></i></div>
+                <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" alt="Logo" class="w-10 h-10 rounded-xl object-cover border border-white/10">
                 <div><h1 class="font-black text-white text-lg leading-none">إدارة المتجر</h1><span class="text-[10px] text-neonGreen font-bold" id="admin-email-display">متصل</span></div>
             </div>
             <div class="flex gap-2">
@@ -274,7 +275,6 @@
 
             try {
                 await signInWithEmailAndPassword(auth, email, pass);
-                // الفحص يتم تلقائياً في onAuthStateChanged
             } catch (error) {
                 showToast('البريد أو كلمة المرور غير صحيحة', 'error');
                 btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول';
@@ -293,22 +293,19 @@
             btn.disabled = true;
 
             try {
-                // إنشاء الحساب في Authentication
                 const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
                 const user = userCredential.user;
 
-                // حفظ بياناته في Firestore بأنه غير مفعل
                 await setDoc(doc(db, "admins", user.uid), {
                     email: email,
                     isApproved: false,
                     createdAt: new Date().toISOString()
                 });
 
-                // تسجيل الخروج فوراً لأن الحساب غير مفعل
                 await signOut(auth);
 
                 showToast('تم إنشاء الحساب! انتظر حتى يتم تفعيلك كأدمن من قِبل الإدارة.', 'success');
-                toggleAuthForms(); // العودة لصفحة الدخول
+                toggleAuthForms(); 
                 document.getElementById('register-form').reset();
             } catch (error) {
                 if(error.code === 'auth/email-already-in-use') showToast('هذا البريد مسجل مسبقاً', 'error');
@@ -323,10 +320,9 @@
         document.getElementById('btn-logout').addEventListener('click', async () => {
             showLoader('جاري تسجيل الخروج...');
             await signOut(auth);
-            // الفحص يتم تلقائياً في onAuthStateChanged
         });
 
-        // مراقبة حالة الدخول (هنا بيتم فلترة الأدمن المفعل وغير المفعل)
+        // مراقبة حالة الدخول 
         onAuthStateChanged(auth, async (user) => {
             if (user) {
                 showLoader('جاري التحقق من صلاحياتك...');
@@ -335,13 +331,11 @@
                     const docSnap = await getDoc(docRef);
 
                     if (docSnap.exists() && docSnap.data().isApproved === true) {
-                        // حساب مفعل -> يدخل اللوحة
                         document.getElementById('admin-email-display').innerText = user.email.split('@')[0];
                         document.getElementById('view-auth').classList.remove('active');
                         document.getElementById('view-dashboard').classList.add('active');
-                        fetchProducts(); // جلب منتجات المتجر
+                        fetchProducts(); 
                     } else {
-                        // حساب غير مفعل -> يتم طرده
                         await signOut(auth);
                         showToast('حسابك قيد المراجعة، يرجى الانتظار حتى يتم تفعيلك من الإدارة.', 'warning');
                         showAuthScreen();
@@ -430,7 +424,6 @@
                     </div>
                     
                     <div class="flex items-center justify-between md:justify-end gap-2 border-t border-white/5 pt-2 md:border-t-0 md:pt-0 shrink-0">
-                        <!-- أزرار الترتيب -->
                         <div class="flex bg-black/50 rounded-lg border border-white/10 overflow-hidden">
                             <button onclick="changeOrder('${p.id}', ${p.order || 0}, -1)" class="btn-press w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10" title="رفع لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
                             <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white border-x border-white/10 bg-white/5" title="الترتيب الحالي">${p.order || 0}</span>
@@ -439,7 +432,6 @@
                         
                         <div class="h-6 w-px bg-white/10 mx-1"></div>
 
-                        <!-- أزرار التحكم -->
                         <button onclick="toggleHot('${p.id}', ${!!p.isHot})" class="btn-press w-8 h-8 rounded border ${starClass} flex items-center justify-center transition-all" title="إضافة/إزالة من الأكثر طلباً"><i class="fa-solid fa-star text-xs"></i></button>
                         <button onclick="editProduct('${p.id}')" class="btn-press w-8 h-8 rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border border-blue-500/20 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
                         <button onclick="deleteProduct('${p.id}')" class="btn-press w-8 h-8 rounded bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>

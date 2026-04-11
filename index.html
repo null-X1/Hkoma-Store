@@ -137,7 +137,10 @@
         <div class="floating-header-container max-w-7xl mx-auto flex flex-col">
             <div class="h-16 px-4 flex justify-between items-center">
                 <div class="flex items-center gap-3">
-                    <div class="relative animate-float"><div class="w-10 h-10 rounded-xl bg-gradient-to-br from-red-600 to-red-900 flex items-center justify-center text-white font-black text-xl shadow-lg border border-white/10">H</div><div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-neonGreen border-2 border-[#15151a] rounded-full animate-pulse-slow"></div></div>
+                    <div class="relative animate-float">
+                        <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" alt="HKOMA Logo" class="w-10 h-10 rounded-xl object-cover shadow-lg border border-white/10">
+                        <div class="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-neonGreen border-2 border-[#15151a] rounded-full animate-pulse-slow"></div>
+                    </div>
                     <div class="flex flex-col"><h1 class="text-base font-black text-white tracking-wide leading-none mb-1">HKOMA <span class="text-themeRed">STORE</span></h1><span class="text-[10px] text-gray-400 font-semibold leading-none">أسرع شحن جواهر 💎</span></div>
                 </div>
                 <div class="flex items-center gap-2">
@@ -147,7 +150,7 @@
             </div>
             <div id="store-nav-header" class="px-3">
                 <div class="relative flex items-center w-full h-[38px] pb-1">
-                    <div id="search-wrapper" class="absolute right-0 top-0 bottom-1 glass-search-box w-9 h-[34px] rounded-full flex items-center overflow-hidden"><button data-action="toggleSearch" class="w-9 h-full flex items-center justify-center shrink-0 text-white hover:text-themeRed transition-colors z-10 btn-press"><i class="fa-solid fa-magnifying-glass text-xs"></i></button><input type="text" id="search-input" placeholder="ابحث عن الباقة المناسبة..." class="bg-transparent text-white text-xs px-1 h-full w-full focus:outline-none placeholder-gray-400 opacity-0" autocomplete="off"><button data-action="clearSearch" id="clear-search-btn" class="w-8 h-full hidden items-center justify-center shrink-0 text-gray-400 hover:text-white transition-colors btn-press"><i class="fa-solid fa-xmark text-sm"></i></button></div>
+                    <div id="search-wrapper" class="absolute right-0 top-0 bottom-1 glass-search-box w-9 h-[34px] rounded-full flex items-center overflow-hidden"><button data-action="toggleSearch" class="w-9 h-full flex items-center justify-center shrink-0 text-white hover:text-themeRed transition-colors z-10 btn-press"><i class="fa-solid fa-magnifying-glass text-xs"></i></button><input type="text" id="search-input" placeholder="ابحث في المتجر..." class="bg-transparent text-white text-xs px-1 h-full w-full focus:outline-none placeholder-gray-400 opacity-0" autocomplete="off"><button data-action="clearSearch" id="clear-search-btn" class="w-8 h-full hidden items-center justify-center shrink-0 text-gray-400 hover:text-white transition-colors btn-press"><i class="fa-solid fa-xmark text-sm"></i></button></div>
                     <div id="store-categories-container" class="flex overflow-x-auto hide-scrollbar gap-2 w-full pr-[45px]">
                         <button data-action="switchStoreTab" data-subtab="store-ff-id" class="btn-press cat-pill active bg-white/5 px-4 h-[34px] rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0 text-white"><i class="fa-regular fa-gem text-blue-400"></i> جواهر فري فاير</button>
                         <button data-action="switchStoreTab" data-subtab="store-ff-acc" class="btn-press cat-pill bg-white/5 px-4 h-[34px] rounded-full text-xs font-bold whitespace-nowrap flex items-center gap-1.5 shrink-0 text-gray-300"><i class="fa-solid fa-user-lock text-red-400"></i> الشحن بالحساب</button>
@@ -161,13 +164,21 @@
     <main id="main-content" class="max-w-7xl mx-auto w-full px-4 pt-normal relative z-10">
         <!-- ================= HOME TAB ================= -->
         <section id="tab-home" class="main-tab active pb-10">
-            <div class="anim-reveal app-card glow-red relative w-full h-52 overflow-hidden border border-white/5 group mb-6">
-                <div class="absolute inset-0 bg-gradient-to-br from-themeRed/40 via-transparent to-black z-0"></div><div class="absolute inset-0 bg-gradient-to-r from-darkBg to-transparent z-10 opacity-90"></div>
-                <div class="relative z-20 h-full flex flex-col justify-center p-6 w-4/5 md:w-1/2">
-                    <span class="anim-fade-left inline-block bg-white/5 backdrop-blur px-2 py-1 rounded text-[10px] font-bold text-white mb-2 w-max border border-themeRed/30" style="transition-delay: 100ms;"><i class="fa-solid fa-bolt text-yellow-400 animate-pulse"></i> أسرع شحن جواهر</span>
-                    <h2 class="anim-fade-left text-2xl md:text-3xl font-black text-white mb-2 leading-tight" style="transition-delay: 200ms;">HKOMA √<br>STORE</h2>
-                    <p class="anim-fade-left text-xs text-gray-300 mb-4" style="transition-delay: 300ms;">شحن ألعابك في ثواني معدودة</p>
-                    <button data-action="switchTab" data-tab="tab-store" class="anim-fade-left btn-press bg-themeRed hover:bg-red-600 text-white px-6 py-2.5 rounded-lg text-sm font-black w-max transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)]" style="transition-delay: 400ms;">تصفح الباقات <i class="fa-solid fa-arrow-left mr-1"></i></button>
+            <!-- البطاقة الرئيسية مع خلفية اللوجو -->
+            <div class="anim-reveal app-card relative w-full h-52 overflow-hidden border border-white/10 group mb-6 shadow-[0_10px_30px_rgba(239,68,68,0.15)] rounded-2xl">
+                <!-- صورة الخلفية -->
+                <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" class="absolute inset-0 w-full h-full object-cover opacity-50 group-hover:scale-110 transition-transform duration-1000 z-0" alt="HKOMA Background">
+                
+                <!-- تأثيرات التدرج لتوضيح النص (غامق من اليمين وشفاف من اليسار) -->
+                <div class="absolute inset-0 bg-gradient-to-l from-[#0a0a0f] via-[#0a0a0f]/80 to-transparent z-10"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-[#0a0a0f] to-transparent opacity-80 z-10"></div>
+                <div class="absolute inset-0 border-2 border-themeRed/30 rounded-2xl z-20 pointer-events-none"></div>
+                
+                <div class="relative z-30 h-full flex flex-col justify-center p-6 w-4/5 md:w-2/3">
+                    <span class="anim-fade-left inline-block bg-white/10 backdrop-blur-md px-2 py-1 rounded text-[10px] font-bold text-white mb-2 w-max border border-themeRed/50 shadow-lg" style="transition-delay: 100ms;"><i class="fa-solid fa-bolt text-yellow-400 animate-pulse"></i> أسرع شحن جواهر</span>
+                    <h2 class="anim-fade-left text-2xl md:text-3xl font-black text-white mb-2 leading-tight drop-shadow-lg" style="transition-delay: 200ms;">HKOMA √<br>STORE</h2>
+                    <p class="anim-fade-left text-xs text-gray-300 mb-4 drop-shadow-md font-bold" style="transition-delay: 300ms;">شحن ألعابك في ثواني معدودة</p>
+                    <button data-action="switchTab" data-tab="tab-store" class="anim-fade-left btn-press bg-themeRed hover:bg-red-600 text-white px-6 py-2.5 rounded-lg text-sm font-black w-max transition-all shadow-[0_0_20px_rgba(239,68,68,0.5)]" style="transition-delay: 400ms;">تصفح المتجر <i class="fa-solid fa-arrow-left mr-1"></i></button>
                 </div>
             </div>
 
@@ -178,7 +189,7 @@
             </div>
 
             <div class="anim-reveal flex justify-between items-end mb-4 delay-[100ms]">
-                <h2 class="text-lg font-black text-white flex items-center gap-2"><i class="fa-solid fa-fire text-themeRed animate-pulse"></i> الباقات الأكثر طلباً <i class="fa-solid fa-star text-yellow-400 text-xs relative -top-1 animate-pulse-slow"></i></h2>
+                <h2 class="text-lg font-black text-white flex items-center gap-2"><i class="fa-solid fa-fire text-themeRed animate-pulse"></i> الأكثر طلباً <i class="fa-solid fa-star text-yellow-400 text-xs relative -top-1 animate-pulse-slow"></i></h2>
                 <button data-action="switchTab" data-tab="tab-store" class="text-xs text-themeRed font-bold hover:text-white transition-colors">عرض الكل <i class="fa-solid fa-arrow-left"></i></button>
             </div>
             <!-- Hot Offers Container -->
@@ -223,7 +234,10 @@
 
         <!-- ================= CONTACT TAB ================= -->
         <section id="tab-contact" class="main-tab">
-            <div class="anim-reveal text-center mb-8"><div class="w-20 h-20 rounded-full bg-gradient-to-br from-themeRed to-red-800 mx-auto flex items-center justify-center text-white text-3xl shadow-[0_10px_30px_rgba(239,68,68,0.4)] mb-4 animate-float"><i class="fa-solid fa-headset"></i></div><h2 class="text-2xl font-black text-white mb-2">تواصل مع الدعم</h2><p class="text-sm text-gray-400">نحن متواجدون لمساعدتك واستقبال طلباتك.</p></div>
+            <div class="anim-reveal text-center mb-8">
+                <img src="https://i.ibb.co/chymcmYD/IMG-20260411-WA0033.jpg" alt="HKOMA Logo" class="w-24 h-24 rounded-full object-cover mx-auto shadow-[0_10px_30px_rgba(239,68,68,0.4)] mb-4 animate-float border border-white/10">
+                <h2 class="text-2xl font-black text-white mb-2">تواصل مع الدعم</h2><p class="text-sm text-gray-400">نحن متواجدون لمساعدتك واستقبال طلباتك.</p>
+            </div>
             
             <h3 class="anim-reveal text-sm font-bold text-gray-400 mb-3 delay-[100ms]">أرقام التواصل المباشر (واتساب)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
@@ -243,7 +257,7 @@
     <nav class="fixed bottom-4 left-4 right-4 z-50">
         <div class="floating-bottom-nav max-w-lg mx-auto rounded-3xl px-2 py-2 flex justify-between items-end h-[70px]">
             <button data-action="switchTab" data-tab="tab-home" id="btn-tab-home" class="nav-btn active w-1/4 pb-1"><div class="nav-icon-wrapper"><i class="fa-solid fa-house text-lg"></i></div><span class="nav-text">الرئيسية</span></button>
-            <button data-action="switchTab" data-tab="tab-store" id="btn-tab-store" class="nav-btn w-1/4 pb-1"><div class="nav-icon-wrapper"><i class="fa-solid fa-store text-lg"></i></div><span class="nav-text">الباقات</span></button>
+            <button data-action="switchTab" data-tab="tab-store" id="btn-tab-store" class="nav-btn w-1/4 pb-1"><div class="nav-icon-wrapper"><i class="fa-solid fa-store text-lg"></i></div><span class="nav-text">المتجر</span></button>
             <button data-action="switchTab" data-tab="tab-cart" id="btn-tab-cart" class="nav-btn w-1/4 pb-1"><div class="nav-icon-wrapper relative"><i class="fa-solid fa-cart-shopping text-lg relative z-10 transition-colors duration-300 pointer-events-none"></i><span class="cart-sparkle">✨</span><span id="nav-cart-badge" class="hidden cart-badge-liquid pointer-events-none">0</span></div><span class="nav-text">السلة</span></button>
             <button data-action="switchTab" data-tab="tab-contact" id="btn-tab-contact" class="nav-btn w-1/4 pb-1"><div class="nav-icon-wrapper"><i class="fa-solid fa-headset text-lg"></i></div><span class="nav-text">تواصل</span></button>
         </div>
@@ -281,10 +295,8 @@
                 console.error("Firebase Read Error:", error);
             }
 
-            // ترتيب جميع المنتجات تصاعدياً حسب رقم order المُسجل في لوحة التحكم
             storeProducts.sort((a, b) => (a.order || 0) - (b.order || 0));
 
-            // التصنيف بعد الترتيب
             dataFFID = storeProducts.filter(p => p.cat === 'ff-id');
             dataFFAcc = storeProducts.filter(p => p.cat === 'ff-acc');
             dataAccounts = storeProducts.filter(p => p.cat === 'accounts');
@@ -314,9 +326,8 @@
 
         // --- UI Rendering ---
         const renderStore = () => {
-            // Hot Offers (الأكثر طلباً) بناءً على النجمة
             const hotOffers = storeProducts.filter(p => p.isHot);
-            const displayHot = hotOffers.length > 0 ? hotOffers : dataFFID.slice(0, 2); // لو مفيش ولا نجمة يعرض أول باقتين
+            const displayHot = hotOffers.length > 0 ? hotOffers : dataFFID.slice(0, 2); 
 
             document.getElementById('hot-offers-container').innerHTML = displayHot.map((p, i) => {
                 const isAccount = p.cat === 'accounts';
