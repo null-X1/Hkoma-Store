@@ -2,142 +2,229 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HKOMA - لوحة تحكم الإدارة</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>لوحة التحكم | HKOMA STORE</title>
+    
+    <meta name="theme-color" content="#0a0a0f">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #050505; color: white; background-image: radial-gradient(circle at top right, #991b1b 0%, transparent 40%), radial-gradient(circle at bottom left, #7f1d1d 0%, transparent 40%); min-height: 100vh; background-attachment: fixed; }
-        
-        /* Liquid Glass Theme */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-            border-radius: 1.5rem;
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'], },
+                    colors: {
+                        darkBg: '#0a0a0f', cardBg: 'rgba(20, 20, 25, 0.4)',
+                        themeRed: '#ef4444', themeDarkRed: '#b91c1c',
+                        neonBlue: '#3b82f6', neonGreen: '#10b981',
+                    }
+                }
+            }
         }
-        .glass-input { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); color: white; transition: all 0.3s; }
-        .glass-input:focus { outline: none; border-color: #ef4444; background: rgba(0, 0, 0, 0.5); box-shadow: 0 0 15px rgba(239,68,68,0.3); }
-        .glass-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.3s; }
-        .glass-btn:hover { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; transform: translateY(-2px); }
-        .glass-btn.active { background: rgba(239, 68, 68, 0.4); border-color: #ef4444; box-shadow: 0 0 20px rgba(239,68,68,0.3); }
-        .list-item-anim { animation: fadeIn 0.3s ease-out; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-        
-        #loader { position: fixed; inset: 0; background: #050505; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; display: none; }
-        .spinner { width: 40px; height: 40px; border: 4px solid rgba(239,68,68,0.3); border-top-color: #ef4444; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        
-        /* Toast */
-        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
-        .toast { background: rgba(15, 15, 22, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 20px; color: white; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); transform: translateY(-120%); opacity: 0; transition: all 0.4s; font-weight: bold; font-size: 14px;}
-        .toast.show { transform: translateY(0); opacity: 1; }
+    </script>
 
-        .star-btn { color: #4b5563; transition: all 0.3s; }
-        .star-btn:hover { color: #fbbf24; transform: scale(1.2); }
-        .star-btn.is-starred { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.5); }
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #0a0a0f; color: #f8fafc; overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; } .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        .mesh-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -2; background: #0a0a0f; overflow: hidden; }
+        .mesh-blob { position: absolute; filter: blur(80px); opacity: 0.4; border-radius: 50%; }
+        .blob-red { width: 40vw; height: 40vw; background: #991b1b; top: -10%; left: -10%; }
+        .blob-dark { width: 35vw; height: 35vw; background: #7f1d1d; bottom: 10%; right: -5%; }
+        
+        .btn-press { transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); } .btn-press:active { transform: scale(0.92) !important; }
+        
+        .app-card { background: rgba(20, 20, 25, 0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 1.25rem; }
+        
+        #toast-container { position: fixed; top: 20px; right: 16px; z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: max-content; max-width: 280px; }
+        .toast { background: rgba(15, 15, 22, 0.95); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-right: 3px solid; border-radius: 12px; padding: 12px 16px; color: white; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); transform: translateX(120%); opacity: 0; transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); font-size: 13px; font-weight: bold;}
+        .toast.show { transform: translateX(0); opacity: 1; } .toast.success { border-right-color: #10b981; } .toast.error { border-right-color: #ef4444; } .toast.warning { border-right-color: #f59e0b; }
+        
+        #global-loader { position: fixed; inset: 0; z-index: 10000; background: rgba(10,10,15,0.95); backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.3s; }
+        #global-loader.hidden { opacity: 0; pointer-events: none; }
+
+        .admin-input { width: 100%; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); border-radius: 0.75rem; padding: 0.75rem 1rem; color: white; font-size: 0.875rem; transition: all 0.3s; }
+        .admin-input:focus { outline: none; border-color: #ef4444; background: rgba(0,0,0,0.8); }
+        .admin-label { display: block; font-size: 0.75rem; color: #9ca3af; margin-bottom: 0.25rem; font-weight: bold; }
+
+        .view-section { display: none !important; opacity: 0; }
+        #view-auth.active { display: flex !important; opacity: 1; animation: fadeIn 0.4s forwards; }
+        #view-dashboard.active { display: block !important; opacity: 1; animation: fadeIn 0.4s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .auth-form-container { transition: all 0.3s ease; }
+        .hidden-form { display: none !important; }
     </style>
 </head>
-<body class="p-4 md:p-8">
+<body class="pb-10">
 
-    <div id="loader">
-        <div class="spinner"></div>
-        <p class="text-red-400 font-bold text-center">يتم التحميل...</p>
+    <div id="global-loader">
+        <div class="w-12 h-12 border-4 border-themeRed/30 border-t-themeRed rounded-full animate-spin"></div>
+        <p class="text-white font-bold mt-4 animate-pulse" id="loader-text">جاري التحميل...</p>
     </div>
-    
+
+    <div class="mesh-bg"><div class="mesh-blob blob-red"></div><div class="mesh-blob blob-dark"></div></div>
     <div id="toast-container"></div>
 
-    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-        <div class="glass-panel p-8 w-full max-w-sm text-center relative overflow-hidden">
-            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-600 to-red-400"></div>
-            <i class="fa-solid fa-shield-halved text-5xl text-red-500 mb-6 drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]"></i>
-            <h2 class="text-2xl font-black mb-6 tracking-wide">مدير المتجر</h2>
+    <!-- ================= AUTH VIEW (LOGIN / REGISTER) ================= -->
+    <section id="view-auth" class="view-section min-h-screen items-center justify-center p-4">
+        <div class="app-card w-full max-w-sm p-8 border-t-4 border-t-themeRed shadow-[0_20px_50px_rgba(239,68,68,0.15)] text-center">
+            <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-red-600 to-red-900 mx-auto flex items-center justify-center text-white font-black text-3xl shadow-lg border border-white/10 mb-4">H</div>
             
-            <input type="email" id="admin-email" placeholder="البريد الإلكتروني" class="glass-input w-full rounded-xl p-4 text-center mb-4 font-bold tracking-widest text-sm" dir="ltr">
-            <input type="password" id="admin-pass" placeholder="كلمة المرور" class="glass-input w-full rounded-xl p-4 text-center mb-6 font-bold tracking-widest text-lg" dir="ltr">
+            <!-- نموذج تسجيل الدخول -->
+            <div id="form-login-container" class="auth-form-container">
+                <h1 class="text-xl font-black text-white mb-1">تسجيل الدخول</h1>
+                <p class="text-xs text-gray-400 mb-6">قم بتسجيل الدخول للوصول للوحة التحكم</p>
+                
+                <form id="login-form" class="space-y-4">
+                    <div>
+                        <input type="email" id="login-email" class="admin-input text-left" placeholder="البريد الإلكتروني" required dir="ltr">
+                    </div>
+                    <div>
+                        <input type="password" id="login-password" class="admin-input text-center tracking-widest text-lg" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" id="btn-login-submit" class="btn-press w-full bg-themeRed hover:bg-red-600 py-3 rounded-xl text-sm font-bold text-white shadow-[0_4px_15px_rgba(239,68,68,0.3)] flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> دخول
+                    </button>
+                    <div class="text-xs text-gray-400 mt-4 border-t border-white/10 pt-4">
+                        ليس لديك حساب؟ <button type="button" onclick="toggleAuthForms()" class="text-themeRed font-bold hover:text-white transition-colors">إنشاء حساب جديد</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- نموذج إنشاء حساب -->
+            <div id="form-register-container" class="auth-form-container hidden-form">
+                <h1 class="text-xl font-black text-white mb-1">إنشاء حساب أدمن</h1>
+                <p class="text-xs text-gray-400 mb-6">أنشئ حسابك وانتظر موافقة الإدارة</p>
+                
+                <form id="register-form" class="space-y-4">
+                    <div>
+                        <input type="email" id="reg-email" class="admin-input text-left" placeholder="البريد الإلكتروني" required dir="ltr">
+                    </div>
+                    <div>
+                        <input type="password" id="reg-password" class="admin-input text-center tracking-widest text-lg" placeholder="كلمة المرور (6 أحرف على الأقل)" required minlength="6">
+                    </div>
+                    <button type="submit" id="btn-reg-submit" class="btn-press w-full bg-blue-600 hover:bg-blue-700 py-3 rounded-xl text-sm font-bold text-white shadow-[0_4px_15px_rgba(37,99,235,0.3)] flex justify-center items-center gap-2">
+                        <i class="fa-solid fa-user-plus"></i> إنشاء الحساب
+                    </button>
+                    <div class="text-xs text-gray-400 mt-4 border-t border-white/10 pt-4">
+                        لديك حساب بالفعل؟ <button type="button" onclick="toggleAuthForms()" class="text-themeRed font-bold hover:text-white transition-colors">تسجيل الدخول</button>
+                    </div>
+                </form>
+            </div>
+
+            <a href="index.html" class="block mt-6 text-xs text-gray-500 hover:text-white transition-colors">العودة للمتجر <i class="fa-solid fa-arrow-left text-[10px]"></i></a>
+        </div>
+    </section>
+
+    <!-- ================= DASHBOARD VIEW ================= -->
+    <section id="view-dashboard" class="view-section max-w-5xl mx-auto p-4 pt-6">
+        <!-- Header -->
+        <header class="flex justify-between items-center bg-white/5 backdrop-blur-md border border-white/10 rounded-2xl p-4 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-themeRed/20 flex items-center justify-center text-themeRed border border-themeRed/30"><i class="fa-solid fa-shield-halved text-lg"></i></div>
+                <div><h1 class="font-black text-white text-lg leading-none">إدارة المتجر</h1><span class="text-[10px] text-neonGreen font-bold" id="admin-email-display">متصل</span></div>
+            </div>
+            <div class="flex gap-2">
+                <a href="index.html" class="btn-press w-10 h-10 rounded-xl bg-white/5 flex items-center justify-center text-gray-300 hover:text-white border border-white/10" title="المتجر"><i class="fa-solid fa-store"></i></a>
+                <button id="btn-logout" class="btn-press w-10 h-10 rounded-xl bg-red-500/10 flex items-center justify-center text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20" title="تسجيل خروج"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+            <div class="app-card p-4 text-center border-b-2 border-b-blue-500"><i class="fa-regular fa-gem text-blue-400 text-xl mb-2"></i><h3 class="text-2xl font-black text-white" id="stat-ff-id">0</h3><p class="text-[10px] text-gray-400 font-bold">باقات الـ ID</p></div>
+            <div class="app-card p-4 text-center border-b-2 border-b-red-500"><i class="fa-solid fa-user-lock text-red-400 text-xl mb-2"></i><h3 class="text-2xl font-black text-white" id="stat-ff-acc">0</h3><p class="text-[10px] text-gray-400 font-bold">باقات الحساب</p></div>
+            <div class="app-card p-4 text-center border-b-2 border-b-green-500"><i class="fa-solid fa-shield text-green-400 text-xl mb-2"></i><h3 class="text-2xl font-black text-white" id="stat-accounts">0</h3><p class="text-[10px] text-gray-400 font-bold">حسابات للبيع</p></div>
+        </div>
+
+        <!-- Action Bar -->
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-lg font-bold text-white">المنتجات الحالية</h2>
+            <button onclick="openModal('add')" class="btn-press bg-themeRed hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-bold text-white shadow-[0_4px_15px_rgba(239,68,68,0.3)] flex items-center gap-2"><i class="fa-solid fa-plus"></i> إضافة منتج جديد</button>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex gap-2 mb-4 overflow-x-auto hide-scrollbar">
+            <button onclick="filterList('all')" class="cat-filter active bg-white/10 text-white px-3 py-1 rounded-full text-xs font-bold border border-white/20 whitespace-nowrap">الكل</button>
+            <button onclick="filterList('ff-id')" class="cat-filter bg-black/40 text-gray-400 px-3 py-1 rounded-full text-xs font-bold border border-white/5 whitespace-nowrap">جواهر ID</button>
+            <button onclick="filterList('ff-acc')" class="cat-filter bg-black/40 text-gray-400 px-3 py-1 rounded-full text-xs font-bold border border-white/5 whitespace-nowrap">شحن حساب</button>
+            <button onclick="filterList('accounts')" class="cat-filter bg-black/40 text-gray-400 px-3 py-1 rounded-full text-xs font-bold border border-white/5 whitespace-nowrap">حسابات للبيع</button>
+        </div>
+
+        <!-- Products List -->
+        <div id="products-list" class="flex flex-col gap-3"></div>
+    </section>
+
+    <!-- ================= ADD/EDIT MODAL ================= -->
+    <div id="product-modal" class="fixed inset-0 z-[100] hidden flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="app-card w-full max-w-md border-t-2 border-t-themeRed my-auto flex flex-col max-h-[90vh]">
+            <div class="flex justify-between items-center p-4 border-b border-white/5 shrink-0">
+                <h3 class="text-base font-bold text-white" id="modal-title">إضافة منتج</h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center text-gray-400 hover:text-white btn-press"><i class="fa-solid fa-xmark"></i></button>
+            </div>
             
-            <button data-action="login" id="btn-login" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 py-3.5 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)] mb-3 text-white">تسجيل الدخول كأدمن</button>
-            <button data-action="register" id="btn-register" class="w-full bg-white/5 hover:bg-white/10 border border-white/10 py-3 rounded-xl font-bold transition-all text-gray-300">إنشاء حساب جديد</button>
+            <div class="p-4 overflow-y-auto hide-scrollbar">
+                <form id="product-form" class="space-y-4">
+                    <input type="hidden" id="prod-id">
+                    
+                    <div>
+                        <label class="admin-label">قسم المنتج</label>
+                        <select id="prod-cat" class="admin-input w-full" required onchange="toggleFormFields()">
+                            <option value="ff-id">جواهر فري فاير (بالـ ID)</option>
+                            <option value="ff-acc">الشحن بالحساب (عضويات/تصاريح)</option>
+                            <option value="accounts">حسابات للبيع</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="admin-label" id="label-name">اسم الباقة / عنوان الحساب</label>
+                        <input type="text" id="prod-name" class="admin-input w-full" placeholder="مثال: شحن 110 جوهرة" required>
+                    </div>
+
+                    <div id="group-amount">
+                        <label class="admin-label">كمية الجواهر (رقم فقط)</label>
+                        <input type="text" id="prod-amount" class="admin-input w-full" placeholder="مثال: 110">
+                    </div>
+
+                    <div>
+                        <label class="admin-label">السعر (بالجنيه المصري)</label>
+                        <input type="number" id="prod-price" class="admin-input w-full" placeholder="مثال: 50" required>
+                    </div>
+
+                    <div id="group-account-details" class="space-y-4 hidden border-t border-white/10 pt-4 mt-2">
+                        <div>
+                            <label class="admin-label">رابط صورة الحساب</label>
+                            <input type="url" id="prod-image" class="admin-input w-full" placeholder="https://...">
+                        </div>
+                        <div>
+                            <label class="admin-label">أهم المميزات (مفصول بينها بفاصلة , )</label>
+                            <input type="text" id="prod-features" class="admin-input w-full" placeholder="لفل 70, فاير باس قديم">
+                        </div>
+                        <div>
+                            <label class="admin-label">وصف تفصيلي</label>
+                            <textarea id="prod-desc" class="admin-input w-full h-24 resize-none" placeholder="اكتب تفاصيل الحساب هنا..."></textarea>
+                        </div>
+                    </div>
+                </form>
+            </div>
             
-            <p id="auth-error" class="text-red-400 text-xs mt-4 font-bold hidden bg-red-500/10 p-2 rounded border border-red-500/20"></p>
-        </div>
-    </div>
-
-    <div id="admin-panel" class="hidden max-w-5xl mx-auto">
-        <div class="glass-panel p-4 md:p-6 flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
-            <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center border border-red-500/50 text-red-400 text-xl"><i class="fa-solid fa-user-shield"></i></div>
-                <div>
-                    <h1 class="text-xl md:text-2xl font-black text-white">إدارة HKOMA</h1>
-                    <p id="admin-badge" class="text-xs text-green-400 font-bold bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20 inline-block mt-1">مرحباً بك، أيها الأدمن</p>
-                </div>
-            </div>
-            <div class="flex gap-2 w-full md:w-auto">
-                <button data-action="logout" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-4 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-right-from-bracket"></i> خروج
-                </button>
-                <button data-action="saveAll" class="flex-grow md:flex-grow-0 bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 px-8 py-3 rounded-xl font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2 transition-all">
-                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i> حفظ ونشر التعديلات
-                </button>
+            <div class="p-4 border-t border-white/5 shrink-0 flex gap-2">
+                <button type="button" onclick="closeModal()" class="btn-press flex-1 bg-white/5 hover:bg-white/10 py-2.5 rounded-xl text-sm font-bold text-gray-300">إلغاء</button>
+                <button type="button" onclick="saveProduct()" id="btn-save" class="btn-press flex-1 bg-themeRed hover:bg-red-600 py-2.5 rounded-xl text-sm font-bold text-white flex justify-center items-center gap-2"><i class="fa-solid fa-floppy-disk"></i> حفظ</button>
             </div>
         </div>
-
-        <div class="flex flex-wrap gap-2 mb-8 justify-center md:justify-start">
-            <button data-action="switchTab" data-tab="tab-settings" class="admin-tab-btn glass-btn active p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-gear"></i> عام</button>
-            <button data-action="switchTab" data-tab="tab-idTopup" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-id-card"></i> شحن ID</button>
-            <button data-action="switchTab" data-tab="tab-accTopup" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-user-lock"></i> شحن حساب</button>
-            <button data-action="switchTab" data-tab="tab-accountsForSale" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-store"></i> حسابات</button>
-            <button data-action="switchTab" data-tab="tab-roles" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2 border-red-500/30 text-red-300"><i class="fa-solid fa-users-gear"></i> إدارة المشرفين</button>
-        </div>
-
-        <div id="tab-settings" class="admin-tab glass-panel p-6 mb-6">
-            <h2 class="text-lg font-bold mb-6 text-red-400 flex items-center gap-2"><i class="fa-solid fa-link"></i> الروابط والأرقام</h2>
-            <div class="space-y-5">
-                <div>
-                    <label class="block text-sm text-gray-300 mb-2 font-bold">رابط لوجو المتجر (URL)</label>
-                    <input type="text" id="inp-logo" class="glass-input w-full rounded-lg p-3 text-sm" dir="ltr" placeholder="https://...">
-                </div>
-            </div>
-        </div>
-
-        <div id="tab-idTopup" class="admin-tab hidden glass-panel p-6 mb-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-                <h2 class="text-lg font-bold text-red-400">باقات شحن ID</h2>
-                <button data-action="addItem" data-key="idTopup" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors w-full md:w-auto"><i class="fa-solid fa-plus"></i> إضافة باقة</button>
-            </div>
-            <div id="list-idTopup" class="space-y-3"></div>
-        </div>
-
-        <div id="tab-accTopup" class="admin-tab hidden glass-panel p-6 mb-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-                <h2 class="text-lg font-bold text-red-400">باقات شحن الحساب</h2>
-                <button data-action="addItem" data-key="accTopup" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors w-full md:w-auto"><i class="fa-solid fa-plus"></i> إضافة عرض</button>
-            </div>
-            <div id="list-accTopup" class="space-y-3"></div>
-        </div>
-
-        <div id="tab-accountsForSale" class="admin-tab hidden glass-panel p-6 mb-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-                <h2 class="text-lg font-bold text-green-400">حسابات للبيع</h2>
-                <button data-action="addAccount" class="bg-green-600/20 text-green-400 hover:bg-green-600 hover:text-white border border-green-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors w-full md:w-auto"><i class="fa-solid fa-plus"></i> إضافة حساب</button>
-            </div>
-            <div id="list-accountsForSale" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-        </div>
-        
-        <div id="tab-roles" class="admin-tab hidden glass-panel p-6 mb-6">
-            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
-                <h2 class="text-lg font-bold text-red-400">إدارة صلاحيات المستخدمين</h2>
-                <p class="text-xs text-gray-400 bg-white/5 px-3 py-1.5 rounded">يتم حفظ التعديلات هنا بشكل تلقائي</p>
-            </div>
-            <div id="list-users" class="space-y-3"></div>
-        </div>
-
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
+        import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-auth.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCChe1uiET32telNoPnM4w3E5_xM-7sokY",
@@ -147,285 +234,343 @@
             messagingSenderId: "17312874866",
             appId: "1:17312874866:web:14989bfdae4f67c2995deb"
         };
+
         const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
         const db = getFirestore(app);
-        
-        const storeDocRef = doc(db, 'hkoma', 'store_data');
+        const auth = getAuth(app);
 
-        let storeData = {
-            settings: { logo: "https://i.ibb.co/3m17mYsk/IMG-20260411-WA0033.jpg", waNumber: "201154684684" },
-            idTopup: [], accTopup: [], accountsForSale: []
-        };
-        
-        let allUsers = [];
-
-        const showToast = (msg, isError = false) => {
+        const showToast = (message, type = 'success') => {
             const container = document.getElementById('toast-container');
-            const t = document.createElement('div'); t.className = 'toast';
-            t.innerHTML = isError ? `<i class="fa-solid fa-triangle-exclamation text-red-500"></i> ${msg}` : `<i class="fa-solid fa-circle-check text-green-500"></i> ${msg}`;
-            container.appendChild(t);
-            setTimeout(() => t.classList.add('show'), 10);
-            setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
+            const toast = document.createElement('div'); toast.className = `toast ${type}`;
+            let icon = type === 'success' ? '<i class="fa-solid fa-check text-neonGreen"></i>' : (type === 'error' ? '<i class="fa-solid fa-xmark text-red-500"></i>' : '<i class="fa-solid fa-circle-exclamation text-yellow-500"></i>');
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.classList.add('show'), 10);
+            setTimeout(() => { toast.classList.remove('show'); setTimeout(() => toast.remove(), 500); }, 4000);
         };
 
-        const showError = (msg) => {
-            const el = document.getElementById('auth-error');
-            el.innerText = msg; el.classList.remove('hidden');
+        const showLoader = (msg = 'جاري التحميل...') => { document.getElementById('loader-text').innerText = msg; document.getElementById('global-loader').classList.remove('hidden'); };
+        const hideLoader = () => { document.getElementById('global-loader').classList.add('hidden'); };
+
+        let products = [];
+        let isEditMode = false;
+        let currentFilter = 'all';
+
+        // --- AUTH LOGIC (LOGIN & REGISTER) ---
+        window.toggleAuthForms = () => {
+            document.getElementById('form-login-container').classList.toggle('hidden-form');
+            document.getElementById('form-register-container').classList.toggle('hidden-form');
         };
 
-        const renderList = (key) => {
-            const container = document.getElementById('list-' + key);
-            if(storeData[key].length === 0) { container.innerHTML = `<div class="text-center text-gray-500 py-4 text-sm">القائمة فارغة</div>`; return; }
+        // تسجيل الدخول
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const pass = document.getElementById('login-password').value;
+            const btn = document.getElementById('btn-login-submit');
             
-            container.innerHTML = storeData[key].map((item, idx) => `
-                <div class="list-item-anim flex flex-col md:flex-row gap-2 items-center bg-black/40 p-3 rounded-xl border border-white/10 group hover:border-white/20 transition-colors">
-                    <div class="flex items-center gap-1 w-full md:w-auto order-last md:order-first justify-between md:justify-start mt-2 md:mt-0">
-                        <div class="flex gap-1">
-                            <button data-action="toggleStar" data-key="${key}" data-idx="${idx}" class="w-8 h-8 rounded bg-white/5 star-btn flex items-center justify-center ${item.starred ? 'is-starred' : ''}" title="تمييز كأكثر طلباً"><i class="fa-solid fa-star"></i></button>
-                            <div class="w-px h-6 bg-white/10 mx-1"></div>
-                            <button data-action="moveUp" data-key="${key}" data-idx="${idx}" class="w-8 h-8 rounded bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"><i class="fa-solid fa-arrow-up"></i></button>
-                            <button data-action="moveDown" data-key="${key}" data-idx="${idx}" class="w-8 h-8 rounded bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"><i class="fa-solid fa-arrow-down"></i></button>
-                        </div>
-                        <button data-action="delItem" data-key="${key}" data-idx="${idx}" class="w-8 h-8 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center ml-auto md:ml-0"><i class="fa-solid fa-trash"></i></button>
-                    </div>
-                    <div class="flex w-full gap-2">
-                        <input type="text" data-action="inputChange" data-key="${key}" data-idx="${idx}" data-field="name" value="${item.name}" class="glass-input flex-1 rounded-lg p-2.5 text-sm" placeholder="اسم الباقة">
-                        <input type="text" data-action="inputChange" data-key="${key}" data-idx="${idx}" data-field="price" value="${item.price}" class="glass-input w-24 md:w-32 rounded-lg p-2.5 text-sm text-center text-green-400 font-bold" placeholder="السعر">
-                    </div>
-                </div>
-            `).join('');
-        };
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري التحقق...';
+            btn.disabled = true;
 
-        const renderAccounts = () => {
-            const container = document.getElementById('list-accountsForSale');
-            if(storeData.accountsForSale.length === 0) { container.innerHTML = `<div class="col-span-full text-center text-gray-500 py-4 text-sm">لا يوجد حسابات للبيع</div>`; return; }
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                // الفحص يتم تلقائياً في onAuthStateChanged
+            } catch (error) {
+                showToast('البريد أو كلمة المرور غير صحيحة', 'error');
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول';
+                btn.disabled = false;
+            }
+        });
+
+        // إنشاء حساب
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
+            const pass = document.getElementById('reg-password').value;
+            const btn = document.getElementById('btn-reg-submit');
             
-            container.innerHTML = storeData.accountsForSale.map((acc, idx) => `
-                <div class="list-item-anim bg-black/40 p-4 rounded-2xl border border-white/10 space-y-3 relative group hover:border-white/20 transition-colors flex flex-col">
-                    <div class="flex justify-between items-center mb-1">
-                        <div class="flex gap-1">
-                            <button data-action="toggleStar" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 rounded bg-white/5 star-btn flex items-center justify-center ${acc.starred ? 'is-starred' : ''}" title="تمييز كحساب مميز"><i class="fa-solid fa-star"></i></button>
-                            <div class="w-px h-5 bg-white/10 mx-0.5 mt-1"></div>
-                            <button data-action="moveUp" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 rounded bg-white/5 text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-arrow-right"></i></button>
-                            <button data-action="moveDown" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 rounded bg-white/5 text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-arrow-left"></i></button>
-                        </div>
-                        <button data-action="delItem" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 bg-red-500/20 text-red-400 rounded-full hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
-                    </div>
-                    <input type="text" data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="title" value="${acc.title}" class="glass-input w-full rounded-lg p-2.5 text-sm font-bold" placeholder="عنوان الحساب">
-                    <input type="text" data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="price" value="${acc.price}" class="glass-input w-full rounded-lg p-2.5 text-sm text-green-400 font-bold" placeholder="السعر (ج.م)">
-                    <textarea data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="desc" class="glass-input w-full rounded-lg p-2.5 text-xs text-gray-300 h-20 resize-none" placeholder="اكتب تفاصيل ومميزات الحساب...">${acc.desc}</textarea>
-                    <input type="text" data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="img" value="${acc.img}" class="glass-input w-full rounded-lg p-2 text-[10px] text-blue-300" placeholder="رابط صورة الحساب (URL)" dir="ltr">
-                </div>
-            `).join('');
-        };
-        
-        const renderUsersList = () => {
-            const container = document.getElementById('list-users');
-            if(allUsers.length === 0) { container.innerHTML = `<div class="text-center text-gray-500 py-4">لا يوجد مستخدمين مسجلين</div>`; return; }
-            
-            container.innerHTML = allUsers.map(u => `
-                <div class="list-item-anim flex justify-between items-center bg-black/40 p-3 md:p-4 rounded-xl border border-white/10 group hover:border-white/30 transition-colors">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400"><i class="fa-solid fa-user"></i></div>
-                        <div>
-                            <div class="font-bold text-sm text-white" dir="ltr">${u.email}</div>
-                            <div class="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">ID: ${u.id}</div>
-                        </div>
-                    </div>
-                    <select data-action="changeRole" data-uid="${u.id}" class="glass-input px-3 py-2 rounded-lg text-sm font-bold ${u.role === 'admin' ? 'text-red-400 border-red-500/50' : 'text-gray-400'}">
-                        <option value="user" ${u.role === 'user' ? 'selected' : ''} class="text-black">مستخدم عادي</option>
-                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''} class="text-black">أدمن (مدير)</option>
-                    </select>
-                </div>
-            `).join('');
-        };
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الإنشاء...';
+            btn.disabled = true;
 
-        const renderAll = () => {
-            document.getElementById('inp-logo').value = storeData.settings.logo || '';
-            renderList('idTopup'); renderList('accTopup'); renderAccounts();
-        };
+            try {
+                // إنشاء الحساب في Authentication
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                const user = userCredential.user;
 
-        const loadAdminData = () => {
-            onSnapshot(storeDocRef, (docSnap) => {
-                if (docSnap.exists()) {
-                    storeData = docSnap.data();
-                    if(!storeData.idTopup) storeData.idTopup = [];
-                    if(!storeData.accTopup) storeData.accTopup = [];
-                    if(!storeData.accountsForSale) storeData.accountsForSale = [];
-                    renderAll();
-                }
-            });
-            
-            onSnapshot(collection(db, 'users'), (snapshot) => {
-                allUsers = [];
-                snapshot.forEach(doc => { allUsers.push({ id: doc.id, ...doc.data() }); });
-                renderUsersList();
-            });
-        };
+                // حفظ بياناته في Firestore بأنه غير مفعل
+                await setDoc(doc(db, "admins", user.uid), {
+                    email: email,
+                    isApproved: false,
+                    createdAt: new Date().toISOString()
+                });
 
-        // إصلاح إدارة الجلسات لمنع التعليق
+                // تسجيل الخروج فوراً لأن الحساب غير مفعل
+                await signOut(auth);
+
+                showToast('تم إنشاء الحساب! انتظر حتى يتم تفعيلك كأدمن من قِبل الإدارة.', 'success');
+                toggleAuthForms(); // العودة لصفحة الدخول
+                document.getElementById('register-form').reset();
+            } catch (error) {
+                if(error.code === 'auth/email-already-in-use') showToast('هذا البريد مسجل مسبقاً', 'error');
+                else showToast('حدث خطأ أثناء الإنشاء', 'error');
+            } finally {
+                btn.innerHTML = '<i class="fa-solid fa-user-plus"></i> إنشاء الحساب';
+                btn.disabled = false;
+            }
+        });
+
+        // تسجيل الخروج
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+            showLoader('جاري تسجيل الخروج...');
+            await signOut(auth);
+            // الفحص يتم تلقائياً في onAuthStateChanged
+        });
+
+        // مراقبة حالة الدخول (هنا بيتم فلترة الأدمن المفعل وغير المفعل)
         onAuthStateChanged(auth, async (user) => {
-            if (user && !user.isAnonymous) {
+            if (user) {
+                showLoader('جاري التحقق من صلاحياتك...');
                 try {
-                    const userDoc = await getDoc(doc(db, 'users', user.uid));
-                    if(userDoc.exists() && userDoc.data().role === 'admin') {
-                        document.getElementById('loader').style.display = 'none';
-                        document.getElementById('login-screen').classList.add('hidden');
-                        document.getElementById('login-screen').classList.remove('flex');
-                        document.getElementById('admin-panel').classList.remove('hidden');
-                        loadAdminData();
+                    const docRef = doc(db, "admins", user.uid);
+                    const docSnap = await getDoc(docRef);
+
+                    if (docSnap.exists() && docSnap.data().isApproved === true) {
+                        // حساب مفعل -> يدخل اللوحة
+                        document.getElementById('admin-email-display').innerText = user.email.split('@')[0];
+                        document.getElementById('view-auth').classList.remove('active');
+                        document.getElementById('view-dashboard').classList.add('active');
+                        fetchProducts(); // جلب منتجات المتجر
                     } else {
+                        // حساب غير مفعل -> يتم طرده
                         await signOut(auth);
-                        document.getElementById('loader').style.display = 'none';
-                        document.getElementById('login-screen').classList.remove('hidden');
-                        document.getElementById('login-screen').classList.add('flex');
+                        showToast('حسابك قيد المراجعة، يرجى الانتظار حتى يتم تفعيلك من الإدارة.', 'warning');
+                        showAuthScreen();
                     }
-                } catch(e) {
+                } catch (error) {
                     await signOut(auth);
-                    document.getElementById('loader').style.display = 'none';
-                    document.getElementById('login-screen').classList.remove('hidden');
-                    document.getElementById('login-screen').classList.add('flex');
+                    showToast('حدث خطأ في قراءة الصلاحيات', 'error');
+                    showAuthScreen();
                 }
             } else {
-                if(user && user.isAnonymous) { await signOut(auth); }
-                document.getElementById('loader').style.display = 'none';
-                document.getElementById('login-screen').classList.remove('hidden');
-                document.getElementById('login-screen').classList.add('flex');
+                showAuthScreen();
             }
         });
 
-        const swapItems = (arr, idx1, idx2) => { [arr[idx1], arr[idx2]] = [arr[idx2], arr[idx1]]; };
+        function showAuthScreen() {
+            hideLoader();
+            document.getElementById('view-dashboard').classList.remove('active');
+            document.getElementById('view-auth').classList.add('active');
+            document.getElementById('btn-login-submit').innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> دخول';
+            document.getElementById('btn-login-submit').disabled = false;
+        }
 
-        document.addEventListener('input', e => {
-            if(e.target.dataset.action === 'inputChange') {
-                const { key, idx, field } = e.target.dataset;
-                storeData[key][idx][field] = e.target.value;
+        // --- STORE DATA LOGIC ---
+        async function fetchProducts() {
+            products = [];
+            try {
+                const querySnapshot = await getDocs(collection(db, "products"));
+                querySnapshot.forEach((doc) => { products.push({ id: doc.id, ...doc.data() }); });
+                products.sort((a, b) => (a.order || 0) - (b.order || 0));
+                renderAdminProducts();
+            } catch (error) { showToast('حدث خطأ أثناء جلب المنتجات', 'error'); }
+            hideLoader();
+        }
+
+        window.filterList = (cat) => {
+            currentFilter = cat;
+            document.querySelectorAll('.cat-filter').forEach(btn => {
+                btn.classList.remove('active', 'bg-white/10', 'text-white', 'border-white/20');
+                btn.classList.add('bg-black/40', 'text-gray-400', 'border-white/5');
+            });
+            event.target.classList.add('active', 'bg-white/10', 'text-white', 'border-white/20');
+            event.target.classList.remove('bg-black/40', 'text-gray-400');
+            renderAdminProducts();
+        };
+
+        window.renderAdminProducts = () => {
+            const list = document.getElementById('products-list');
+            
+            let cId = 0, cAcc = 0, cSell = 0;
+            products.forEach(p => {
+                if(p.cat === 'ff-id') cId++;
+                else if(p.cat === 'ff-acc') cAcc++;
+                else if(p.cat === 'accounts') cSell++;
+            });
+            document.getElementById('stat-ff-id').innerText = cId;
+            document.getElementById('stat-ff-acc').innerText = cAcc;
+            document.getElementById('stat-accounts').innerText = cSell;
+
+            let filtered = products;
+            if(currentFilter !== 'all') filtered = products.filter(p => p.cat === currentFilter);
+
+            if(filtered.length === 0) {
+                list.innerHTML = `<div class="text-center py-10 text-gray-500 border border-dashed border-white/10 rounded-xl">لا توجد منتجات.</div>`;
+                return;
             }
-            if(e.target.id === 'inp-logo') storeData.settings.logo = e.target.value;
-        });
 
-        document.addEventListener('change', async e => {
-            if(e.target.dataset.action === 'changeRole') {
-                const uid = e.target.dataset.uid;
-                const newRole = e.target.value;
-                try {
-                    await updateDoc(doc(db, 'users', uid), { role: newRole });
-                    showToast(`تم تغيير الرتبة بنجاح إلى ${newRole === 'admin' ? 'أدمن' : 'مستخدم'}`);
-                } catch(err) {
-                    showToast('خطأ: لا تملك الصلاحية للتعديل', true);
-                }
-            }
-        });
+            list.innerHTML = filtered.map(p => {
+                let catName = '', catIcon = '', catColor = '';
+                if(p.cat === 'ff-id') { catName = 'جواهر ID'; catIcon = 'fa-regular fa-gem'; catColor = 'text-blue-400 bg-blue-500/10 border-blue-500/20'; }
+                else if(p.cat === 'ff-acc') { catName = 'شحن حساب'; catIcon = 'fa-solid fa-user-lock'; catColor = 'text-red-400 bg-red-500/10 border-red-500/20'; }
+                else if(p.cat === 'accounts') { catName = 'حساب للبيع'; catIcon = 'fa-solid fa-shield'; catColor = 'text-green-400 bg-green-500/10 border-green-500/20'; }
 
-        document.addEventListener('click', async e => {
-            const btn = e.target.closest('[data-action]'); if(!btn) return;
-            const action = btn.dataset.action;
+                const starClass = p.isHot ? 'text-yellow-400 bg-yellow-400/20 border-yellow-400/40 shadow-[0_0_10px_rgba(250,204,21,0.3)]' : 'text-gray-500 bg-white/5 border-white/5 hover:bg-white/10';
 
-            if (action === 'login') {
-                const email = document.getElementById('admin-email').value;
-                const pass = document.getElementById('admin-pass').value;
-                if(!email || !pass) return showError('أدخل الإيميل والباسورد أولاً.');
-                
-                const originalText = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-                
-                try {
-                    const userCred = await signInWithEmailAndPassword(auth, email, pass);
-                    const userDocRef = doc(db, 'users', userCred.user.uid);
-                    const userDoc = await getDoc(userDocRef);
+                return `
+                <div class="app-card p-3 flex flex-col md:flex-row md:justify-between md:items-center group border border-white/5 hover:border-white/20 transition-colors gap-3">
+                    <div class="flex items-center gap-3 w-full">
+                        <div class="w-10 h-10 rounded-lg flex items-center justify-center border ${catColor} text-lg shrink-0"><i class="${catIcon}"></i></div>
+                        <div class="flex flex-col flex-grow">
+                            <h4 class="font-bold text-white text-sm line-clamp-1">${p.name || p.title}</h4>
+                            <div class="flex items-center gap-2 mt-1">
+                                <span class="text-[10px] text-gray-400 bg-black/50 px-1.5 py-0.5 rounded border border-white/5">${catName}</span>
+                                <span class="text-neonGreen font-black text-xs">${p.price} ج.م</span>
+                            </div>
+                        </div>
+                    </div>
                     
-                    if(userDoc.exists() && userDoc.data().role === 'admin') {
-                        document.getElementById('login-screen').classList.add('hidden');
-                        document.getElementById('login-screen').classList.remove('flex');
-                        document.getElementById('admin-panel').classList.remove('hidden');
-                        showToast('تم تسجيل الدخول بنجاح كأدمن.');
-                        loadAdminData();
-                    } else {
-                        showError('مرفوض: الحساب لا يمتلك صلاحية (أدمن).');
-                        await signOut(auth);
-                    }
-                } catch (err) {
-                    showError('بيانات الدخول غير صحيحة.');
-                } finally {
-                    btn.innerHTML = originalText;
-                }
-            }
-            else if (action === 'register') {
-                const email = document.getElementById('admin-email').value;
-                const pass = document.getElementById('admin-pass').value;
-                if(!email || !pass) return showError('أدخل الإيميل والباسورد لإنشاء حساب.');
+                    <div class="flex items-center justify-between md:justify-end gap-2 border-t border-white/5 pt-2 md:border-t-0 md:pt-0 shrink-0">
+                        <!-- أزرار الترتيب -->
+                        <div class="flex bg-black/50 rounded-lg border border-white/10 overflow-hidden">
+                            <button onclick="changeOrder('${p.id}', ${p.order || 0}, -1)" class="btn-press w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10" title="رفع لأعلى"><i class="fa-solid fa-chevron-up text-xs"></i></button>
+                            <span class="w-8 h-8 flex items-center justify-center text-xs font-bold text-white border-x border-white/10 bg-white/5" title="الترتيب الحالي">${p.order || 0}</span>
+                            <button onclick="changeOrder('${p.id}', ${p.order || 0}, 1)" class="btn-press w-8 h-8 flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10" title="إنزال لأسفل"><i class="fa-solid fa-chevron-down text-xs"></i></button>
+                        </div>
+                        
+                        <div class="h-6 w-px bg-white/10 mx-1"></div>
 
-                const originalText = btn.innerHTML;
-                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
-                
-                try {
-                    const userCred = await createUserWithEmailAndPassword(auth, email, pass);
-                    const userDocRef = doc(db, 'users', userCred.user.uid);
-                    await setDoc(userDocRef, { email: email, role: 'user' });
-                    
-                    showError('تم التسجيل بنجاح. اطلب من مدير النظام ترقية حسابك لتدخل.');
-                    await signOut(auth);
-                } catch (err) {
-                    showError('البريد مستخدم من قبل، أو الباسورد ضعيف.');
-                } finally {
-                    btn.innerHTML = originalText;
-                }
+                        <!-- أزرار التحكم -->
+                        <button onclick="toggleHot('${p.id}', ${!!p.isHot})" class="btn-press w-8 h-8 rounded border ${starClass} flex items-center justify-center transition-all" title="إضافة/إزالة من الأكثر طلباً"><i class="fa-solid fa-star text-xs"></i></button>
+                        <button onclick="editProduct('${p.id}')" class="btn-press w-8 h-8 rounded bg-blue-500/10 text-blue-400 hover:bg-blue-500 hover:text-white border border-blue-500/20 flex items-center justify-center"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button onclick="deleteProduct('${p.id}')" class="btn-press w-8 h-8 rounded bg-red-500/10 text-red-400 hover:bg-red-500 hover:text-white border border-red-500/20 flex items-center justify-center"><i class="fa-solid fa-trash text-xs"></i></button>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        window.changeOrder = async (id, currentOrder, change) => {
+            showLoader();
+            try {
+                const newOrder = currentOrder + change;
+                await updateDoc(doc(db, "products", id), { order: newOrder });
+                await fetchProducts();
+            } catch (error) { showToast('خطأ في تغيير الترتيب', 'error'); hideLoader(); }
+        };
+
+        window.toggleHot = async (id, currentStatus) => {
+            showLoader();
+            try {
+                await updateDoc(doc(db, "products", id), { isHot: !currentStatus });
+                showToast(!currentStatus ? 'تمت الإضافة للأكثر طلباً' : 'تمت الإزالة من الأكثر طلباً');
+                await fetchProducts();
+            } catch (error) { showToast('حدث خطأ', 'error'); hideLoader(); }
+        };
+
+        window.toggleFormFields = () => {
+            const cat = document.getElementById('prod-cat').value;
+            const amtGroup = document.getElementById('group-amount');
+            const accGroup = document.getElementById('group-account-details');
+            const lblName = document.getElementById('label-name');
+
+            if(cat === 'ff-id') {
+                amtGroup.classList.remove('hidden'); accGroup.classList.add('hidden');
+                lblName.innerText = "اسم الباقة (مثال: شحن 110 جوهرة)";
+            } else if(cat === 'ff-acc') {
+                amtGroup.classList.add('hidden'); accGroup.classList.add('hidden');
+                lblName.innerText = "اسم الباقة (مثال: عضوية أسبوعية)";
+            } else if(cat === 'accounts') {
+                amtGroup.classList.add('hidden'); accGroup.classList.remove('hidden');
+                lblName.innerText = "عنوان الحساب (مثال: حساب لفل 70 نادر)";
             }
-            else if (action === 'logout') {
-                await signOut(auth);
-                window.location.reload();
+        };
+
+        window.openModal = (mode) => {
+            document.getElementById('product-form').reset();
+            if(mode === 'add') {
+                isEditMode = false;
+                document.getElementById('modal-title').innerText = "إضافة منتج جديد";
+                document.getElementById('prod-id').value = "";
+                document.getElementById('prod-cat').disabled = false; 
+                toggleFormFields();
             }
-            else if (action === 'switchTab') {
-                document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
-                document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
-                document.getElementById(btn.dataset.tab).classList.remove('hidden');
-                btn.classList.add('active');
+            document.getElementById('product-modal').classList.remove('hidden');
+        };
+
+        window.closeModal = () => document.getElementById('product-modal').classList.add('hidden');
+
+        window.editProduct = (id) => {
+            const p = products.find(x => x.id === id);
+            if(!p) return;
+            isEditMode = true;
+            document.getElementById('modal-title').innerText = "تعديل منتج";
+            document.getElementById('prod-id').value = p.id;
+            
+            const catSelect = document.getElementById('prod-cat');
+            catSelect.value = p.cat; catSelect.disabled = true; toggleFormFields();
+
+            document.getElementById('prod-name').value = p.name || p.title || '';
+            document.getElementById('prod-price').value = p.price || '';
+            
+            if(p.cat === 'ff-id') document.getElementById('prod-amount').value = p.amount || '';
+            else if(p.cat === 'accounts') {
+                document.getElementById('prod-image').value = p.image || '';
+                document.getElementById('prod-features').value = p.features || '';
+                document.getElementById('prod-desc').value = p.fullDesc || p.shortDesc || '';
             }
-            else if (action === 'toggleStar') {
-                const { key, idx } = btn.dataset;
-                storeData[key][idx].starred = !storeData[key][idx].starred;
-                if(key === 'accountsForSale') renderAccounts(); else renderList(key);
+            openModal('edit');
+        };
+
+        window.saveProduct = async () => {
+            const id = document.getElementById('prod-id').value;
+            const cat = document.getElementById('prod-cat').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const price = document.getElementById('prod-price').value.trim();
+            
+            if(!name || !price) { showToast('يرجى إدخال الاسم والسعر', 'error'); return; }
+
+            const btn = document.getElementById('btn-save');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...';
+            btn.disabled = true;
+
+            let dataToSave = { cat, price };
+            
+            if(!isEditMode) {
+                const maxOrder = products.reduce((max, p) => (p.order || 0) > max ? (p.order || 0) : max, 0);
+                dataToSave.order = maxOrder + 1;
+                dataToSave.isHot = false;
             }
-            else if (action === 'addItem') {
-                const key = btn.dataset.key;
-                storeData[key].push({ name: "", price: "", starred: false }); renderList(key);
+            
+            if(cat === 'ff-id') {
+                dataToSave.name = name;
+                dataToSave.amount = document.getElementById('prod-amount').value.trim() || name.replace(/[^0-9]/g,'');
+                dataToSave.reqId = true;
+            } else if(cat === 'ff-acc') {
+                dataToSave.title = name; dataToSave.name = name; dataToSave.reqId = false;
+            } else if(cat === 'accounts') {
+                dataToSave.title = name;
+                dataToSave.image = document.getElementById('prod-image').value.trim() || 'https://via.placeholder.com/400x200/1a1a24/ef4444?text=Account';
+                dataToSave.features = document.getElementById('prod-features').value.trim();
+                dataToSave.fullDesc = document.getElementById('prod-desc').value.trim();
+                dataToSave.shortDesc = dataToSave.fullDesc.substring(0, 50) + '...';
+                dataToSave.reqId = false; dataToSave.isUnique = true;
             }
-            else if (action === 'addAccount') {
-                storeData.accountsForSale.push({ title: "", price: "", desc: "", img: "", starred: false }); renderAccounts();
-            }
-            else if (action === 'delItem') {
-                if(confirm('متأكد من الحذف؟')) {
-                    const { key, idx } = btn.dataset;
-                    storeData[key].splice(parseInt(idx), 1);
-                    if(key === 'accountsForSale') renderAccounts(); else renderList(key);
-                }
-            }
-            else if (action === 'moveUp') {
-                const { key, idx } = btn.dataset; const index = parseInt(idx);
-                if (index > 0) { swapItems(storeData[key], index, index - 1); if(key === 'accountsForSale') renderAccounts(); else renderList(key); }
-            }
-            else if (action === 'moveDown') {
-                const { key, idx } = btn.dataset; const index = parseInt(idx);
-                if (index < storeData[key].length - 1) { swapItems(storeData[key], index, index + 1); if(key === 'accountsForSale') renderAccounts(); else renderList(key); }
-            }
-            else if (action === 'saveAll') {
-                const originalText = btn.innerHTML;
-                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`;
-                try {
-                    await setDoc(storeDocRef, storeData);
-                    btn.innerHTML = `<i class="fa-solid fa-check"></i> تم النشر بنجاح!`;
-                    btn.classList.remove('from-emerald-600', 'to-green-500'); btn.classList.add('from-red-600', 'to-red-500');
-                    setTimeout(() => {
-                        btn.innerHTML = originalText;
-                        btn.classList.add('from-emerald-600', 'to-green-500'); btn.classList.remove('from-red-600', 'to-red-500');
-                    }, 2000);
-                } catch (error) {
-                    alert('فشل في الحفظ: تأكد من صلاحيات الفايربيس.');
-                    btn.innerHTML = originalText;
-                }
-            }
-        });
+
+            try {
+                if(isEditMode && id) await updateDoc(doc(db, "products", id), dataToSave);
+                else await addDoc(collection(db, "products"), dataToSave);
+                showToast('تم الحفظ بنجاح');
+                closeModal(); fetchProducts(); 
+            } catch (error) { showToast('حدث خطأ أثناء الحفظ', 'error'); } 
+            finally { btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> حفظ'; btn.disabled = false; }
+        };
+
+        window.deleteProduct = async (id) => {
+            if(!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return;
+            showLoader();
+            try { await deleteDoc(doc(db, "products", id)); showToast('تم الحذف'); fetchProducts(); }
+            catch(error) { showToast('حدث خطأ!', 'error'); hideLoader(); }
+        };
+
     </script>
 </body>
 </html>
