@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HKOMA - لوحة تحكم الإدارة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #050505; color: white; background-image: radial-gradient(circle at top right, #991b1b 0%, transparent 40%), radial-gradient(circle at bottom left, #7f1d1d 0%, transparent 40%); min-height: 100vh; background-attachment: fixed; }
+        
+        /* Liquid Glass Theme */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03); backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.08); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            border-radius: 1.5rem;
+        }
+        .glass-input { background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); color: white; transition: all 0.3s; }
+        .glass-input:focus { outline: none; border-color: #ef4444; background: rgba(0, 0, 0, 0.5); box-shadow: 0 0 15px rgba(239,68,68,0.3); }
+        .glass-btn { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.3s; }
+        .glass-btn:hover { background: rgba(239, 68, 68, 0.2); border-color: #ef4444; transform: translateY(-2px); }
+        .glass-btn.active { background: rgba(239, 68, 68, 0.4); border-color: #ef4444; box-shadow: 0 0 20px rgba(239,68,68,0.3); }
+        .list-item-anim { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        #loader { position: fixed; inset: 0; background: #050505; z-index: 9999; flex-direction: column; align-items: center; justify-content: center; display: none; }
+        .spinner { width: 40px; height: 40px; border: 4px solid rgba(239,68,68,0.3); border-top-color: #ef4444; border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Toast */
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 99999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+        .toast { background: rgba(15, 15, 22, 0.95); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; padding: 12px 20px; color: white; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); transform: translateY(-120%); opacity: 0; transition: all 0.4s; font-weight: bold; font-size: 14px;}
+        .toast.show { transform: translateY(0); opacity: 1; }
+
+        .star-btn { color: #4b5563; transition: all 0.3s; }
+        .star-btn:hover { color: #fbbf24; transform: scale(1.2); }
+        .star-btn.is-starred { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,0.5); }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="loader">
+        <div class="spinner"></div>
+        <p class="text-red-400 font-bold text-center">يتم التحميل...</p>
+    </div>
+    
+    <div id="toast-container"></div>
+
+    <div id="login-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="glass-panel p-8 w-full max-w-sm text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-600 to-red-400"></div>
+            <i class="fa-solid fa-shield-halved text-5xl text-red-500 mb-6 drop-shadow-[0_0_15px_rgba(239,68,68,0.5)]"></i>
+            <h2 class="text-2xl font-black mb-6 tracking-wide">مدير المتجر</h2>
+            
+            <input type="email" id="admin-email" placeholder="البريد الإلكتروني" class="glass-input w-full rounded-xl p-4 text-center mb-4 font-bold tracking-widest text-sm" dir="ltr">
+            <input type="password" id="admin-pass" placeholder="كلمة المرور" class="glass-input w-full rounded-xl p-4 text-center mb-6 font-bold tracking-widest text-lg" dir="ltr">
+            
+            <button data-action="login" id="btn-login" class="w-full bg-gradient-to-r from-red-600 to-red-500 hover:from-red-500 hover:to-red-400 py-3.5 rounded-xl font-bold transition-all shadow-[0_0_20px_rgba(239,68,68,0.4)] mb-3 text-white">تسجيل الدخول كأدمن</button>
+            <button data-action="register" id="btn-register" class="w-full bg-white/5 hover:bg-white/10 border border-white/10 py-3 rounded-xl font-bold transition-all text-gray-300">إنشاء حساب جديد</button>
+            
+            <p id="auth-error" class="text-red-400 text-xs mt-4 font-bold hidden bg-red-500/10 p-2 rounded border border-red-500/20"></p>
+        </div>
+    </div>
+
+    <div id="admin-panel" class="hidden max-w-5xl mx-auto">
+        <div class="glass-panel p-4 md:p-6 flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center border border-red-500/50 text-red-400 text-xl"><i class="fa-solid fa-user-shield"></i></div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black text-white">إدارة HKOMA</h1>
+                    <p id="admin-badge" class="text-xs text-green-400 font-bold bg-green-500/10 px-2 py-0.5 rounded border border-green-500/20 inline-block mt-1">مرحباً بك، أيها الأدمن</p>
+                </div>
+            </div>
+            <div class="flex gap-2 w-full md:w-auto">
+                <button data-action="logout" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white px-4 py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-right-from-bracket"></i> خروج
+                </button>
+                <button data-action="saveAll" class="flex-grow md:flex-grow-0 bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 px-8 py-3 rounded-xl font-bold shadow-[0_0_20px_rgba(16,185,129,0.4)] flex items-center justify-center gap-2 transition-all">
+                    <i class="fa-solid fa-cloud-arrow-up text-lg"></i> حفظ ونشر التعديلات
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 mb-8 justify-center md:justify-start">
+            <button data-action="switchTab" data-tab="tab-settings" class="admin-tab-btn glass-btn active p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-gear"></i> عام</button>
+            <button data-action="switchTab" data-tab="tab-idTopup" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-id-card"></i> شحن ID</button>
+            <button data-action="switchTab" data-tab="tab-accTopup" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-user-lock"></i> شحن حساب</button>
+            <button data-action="switchTab" data-tab="tab-accountsForSale" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-store"></i> حسابات</button>
+            <button data-action="switchTab" data-tab="tab-roles" class="admin-tab-btn glass-btn p-3 rounded-xl font-bold text-sm flex items-center gap-2 border-red-500/30 text-red-300"><i class="fa-solid fa-users-gear"></i> إدارة المشرفين</button>
+        </div>
+
+        <div id="tab-settings" class="admin-tab glass-panel p-6 mb-6">
+            <h2 class="text-lg font-bold mb-6 text-red-400 flex items-center gap-2"><i class="fa-solid fa-link"></i> الروابط والأرقام</h2>
+            <div class="space-y-5">
+                <div>
+                    <label class="block text-sm text-gray-300 mb-2 font-bold">رابط لوجو المتجر (URL)</label>
+                    <input type="text" id="inp-logo" class="glass-input w-full rounded-lg p-3 text-sm" dir="ltr" placeholder="https://...">
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-idTopup" class="admin-tab hidden glass-panel p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                <h2 class="text-lg font-bold text-red-400">باقات شحن ID</h2>
+                <button data-action="addItem" data-key="idTopup" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors w-full md:w-auto"><i class="fa-solid fa-plus"></i> إضافة باقة</button>
+            </div>
+            <div id="list-idTopup" class="space-y-3"></div>
+        </div>
+
+        <div id="tab-accTopup" class="admin-tab hidden glass-panel p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                <h2 class="text-lg font-bold text-red-400">باقات شحن الحساب</h2>
+                <button data-action="addItem" data-key="accTopup" class="bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white border border-red-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors w-full md:w-auto"><i class="fa-solid fa-plus"></i> إضافة عرض</button>
+            </div>
+            <div id="list-accTopup" class="space-y-3"></div>
+        </div>
+
+        <div id="tab-accountsForSale" class="admin-tab hidden glass-panel p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                <h2 class="text-lg font-bold text-green-400">حسابات للبيع</h2>
+                <button data-action="addAccount" class="bg-green-600/20 text-green-400 hover:bg-green-600 hover:text-white border border-green-500/50 px-4 py-2 rounded-lg text-sm font-bold transition-colors w-full md:w-auto"><i class="fa-solid fa-plus"></i> إضافة حساب</button>
+            </div>
+            <div id="list-accountsForSale" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+        
+        <div id="tab-roles" class="admin-tab hidden glass-panel p-6 mb-6">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-6">
+                <h2 class="text-lg font-bold text-red-400">إدارة صلاحيات المستخدمين</h2>
+                <p class="text-xs text-gray-400 bg-white/5 px-3 py-1.5 rounded">يتم حفظ التعديلات هنا بشكل تلقائي</p>
+            </div>
+            <div id="list-users" class="space-y-3"></div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCChe1uiET32telNoPnM4w3E5_xM-7sokY",
+            authDomain: "hkoma-store.firebaseapp.com",
+            projectId: "hkoma-store",
+            storageBucket: "hkoma-store.firebasestorage.app",
+            messagingSenderId: "17312874866",
+            appId: "1:17312874866:web:14989bfdae4f67c2995deb"
+        };
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        const storeDocRef = doc(db, 'hkoma', 'store_data');
+
+        let storeData = {
+            settings: { logo: "https://i.ibb.co/3m17mYsk/IMG-20260411-WA0033.jpg", waNumber: "201154684684" },
+            idTopup: [], accTopup: [], accountsForSale: []
+        };
+        
+        let allUsers = [];
+
+        const showToast = (msg, isError = false) => {
+            const container = document.getElementById('toast-container');
+            const t = document.createElement('div'); t.className = 'toast';
+            t.innerHTML = isError ? `<i class="fa-solid fa-triangle-exclamation text-red-500"></i> ${msg}` : `<i class="fa-solid fa-circle-check text-green-500"></i> ${msg}`;
+            container.appendChild(t);
+            setTimeout(() => t.classList.add('show'), 10);
+            setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 3000);
+        };
+
+        const showError = (msg) => {
+            const el = document.getElementById('auth-error');
+            el.innerText = msg; el.classList.remove('hidden');
+        };
+
+        const renderList = (key) => {
+            const container = document.getElementById('list-' + key);
+            if(storeData[key].length === 0) { container.innerHTML = `<div class="text-center text-gray-500 py-4 text-sm">القائمة فارغة</div>`; return; }
+            
+            container.innerHTML = storeData[key].map((item, idx) => `
+                <div class="list-item-anim flex flex-col md:flex-row gap-2 items-center bg-black/40 p-3 rounded-xl border border-white/10 group hover:border-white/20 transition-colors">
+                    <div class="flex items-center gap-1 w-full md:w-auto order-last md:order-first justify-between md:justify-start mt-2 md:mt-0">
+                        <div class="flex gap-1">
+                            <button data-action="toggleStar" data-key="${key}" data-idx="${idx}" class="w-8 h-8 rounded bg-white/5 star-btn flex items-center justify-center ${item.starred ? 'is-starred' : ''}" title="تمييز كأكثر طلباً"><i class="fa-solid fa-star"></i></button>
+                            <div class="w-px h-6 bg-white/10 mx-1"></div>
+                            <button data-action="moveUp" data-key="${key}" data-idx="${idx}" class="w-8 h-8 rounded bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"><i class="fa-solid fa-arrow-up"></i></button>
+                            <button data-action="moveDown" data-key="${key}" data-idx="${idx}" class="w-8 h-8 rounded bg-white/5 text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors"><i class="fa-solid fa-arrow-down"></i></button>
+                        </div>
+                        <button data-action="delItem" data-key="${key}" data-idx="${idx}" class="w-8 h-8 bg-red-600/20 text-red-400 rounded-lg hover:bg-red-600 hover:text-white transition-colors flex items-center justify-center ml-auto md:ml-0"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                    <div class="flex w-full gap-2">
+                        <input type="text" data-action="inputChange" data-key="${key}" data-idx="${idx}" data-field="name" value="${item.name}" class="glass-input flex-1 rounded-lg p-2.5 text-sm" placeholder="اسم الباقة">
+                        <input type="text" data-action="inputChange" data-key="${key}" data-idx="${idx}" data-field="price" value="${item.price}" class="glass-input w-24 md:w-32 rounded-lg p-2.5 text-sm text-center text-green-400 font-bold" placeholder="السعر">
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        const renderAccounts = () => {
+            const container = document.getElementById('list-accountsForSale');
+            if(storeData.accountsForSale.length === 0) { container.innerHTML = `<div class="col-span-full text-center text-gray-500 py-4 text-sm">لا يوجد حسابات للبيع</div>`; return; }
+            
+            container.innerHTML = storeData.accountsForSale.map((acc, idx) => `
+                <div class="list-item-anim bg-black/40 p-4 rounded-2xl border border-white/10 space-y-3 relative group hover:border-white/20 transition-colors flex flex-col">
+                    <div class="flex justify-between items-center mb-1">
+                        <div class="flex gap-1">
+                            <button data-action="toggleStar" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 rounded bg-white/5 star-btn flex items-center justify-center ${acc.starred ? 'is-starred' : ''}" title="تمييز كحساب مميز"><i class="fa-solid fa-star"></i></button>
+                            <div class="w-px h-5 bg-white/10 mx-0.5 mt-1"></div>
+                            <button data-action="moveUp" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 rounded bg-white/5 text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-arrow-right"></i></button>
+                            <button data-action="moveDown" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 rounded bg-white/5 text-gray-400 hover:text-white text-xs"><i class="fa-solid fa-arrow-left"></i></button>
+                        </div>
+                        <button data-action="delItem" data-key="accountsForSale" data-idx="${idx}" class="w-7 h-7 bg-red-500/20 text-red-400 rounded-full hover:bg-red-500 hover:text-white transition-colors flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <input type="text" data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="title" value="${acc.title}" class="glass-input w-full rounded-lg p-2.5 text-sm font-bold" placeholder="عنوان الحساب">
+                    <input type="text" data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="price" value="${acc.price}" class="glass-input w-full rounded-lg p-2.5 text-sm text-green-400 font-bold" placeholder="السعر (ج.م)">
+                    <textarea data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="desc" class="glass-input w-full rounded-lg p-2.5 text-xs text-gray-300 h-20 resize-none" placeholder="اكتب تفاصيل ومميزات الحساب...">${acc.desc}</textarea>
+                    <input type="text" data-action="inputChange" data-key="accountsForSale" data-idx="${idx}" data-field="img" value="${acc.img}" class="glass-input w-full rounded-lg p-2 text-[10px] text-blue-300" placeholder="رابط صورة الحساب (URL)" dir="ltr">
+                </div>
+            `).join('');
+        };
+        
+        const renderUsersList = () => {
+            const container = document.getElementById('list-users');
+            if(allUsers.length === 0) { container.innerHTML = `<div class="text-center text-gray-500 py-4">لا يوجد مستخدمين مسجلين</div>`; return; }
+            
+            container.innerHTML = allUsers.map(u => `
+                <div class="list-item-anim flex justify-between items-center bg-black/40 p-3 md:p-4 rounded-xl border border-white/10 group hover:border-white/30 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center text-gray-400"><i class="fa-solid fa-user"></i></div>
+                        <div>
+                            <div class="font-bold text-sm text-white" dir="ltr">${u.email}</div>
+                            <div class="text-[10px] text-gray-500 mt-1 uppercase tracking-wider">ID: ${u.id}</div>
+                        </div>
+                    </div>
+                    <select data-action="changeRole" data-uid="${u.id}" class="glass-input px-3 py-2 rounded-lg text-sm font-bold ${u.role === 'admin' ? 'text-red-400 border-red-500/50' : 'text-gray-400'}">
+                        <option value="user" ${u.role === 'user' ? 'selected' : ''} class="text-black">مستخدم عادي</option>
+                        <option value="admin" ${u.role === 'admin' ? 'selected' : ''} class="text-black">أدمن (مدير)</option>
+                    </select>
+                </div>
+            `).join('');
+        };
+
+        const renderAll = () => {
+            document.getElementById('inp-logo').value = storeData.settings.logo || '';
+            renderList('idTopup'); renderList('accTopup'); renderAccounts();
+        };
+
+        const loadAdminData = () => {
+            onSnapshot(storeDocRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    storeData = docSnap.data();
+                    if(!storeData.idTopup) storeData.idTopup = [];
+                    if(!storeData.accTopup) storeData.accTopup = [];
+                    if(!storeData.accountsForSale) storeData.accountsForSale = [];
+                    renderAll();
+                }
+            });
+            
+            onSnapshot(collection(db, 'users'), (snapshot) => {
+                allUsers = [];
+                snapshot.forEach(doc => { allUsers.push({ id: doc.id, ...doc.data() }); });
+                renderUsersList();
+            });
+        };
+
+        // إصلاح إدارة الجلسات لمنع التعليق
+        onAuthStateChanged(auth, async (user) => {
+            if (user && !user.isAnonymous) {
+                try {
+                    const userDoc = await getDoc(doc(db, 'users', user.uid));
+                    if(userDoc.exists() && userDoc.data().role === 'admin') {
+                        document.getElementById('loader').style.display = 'none';
+                        document.getElementById('login-screen').classList.add('hidden');
+                        document.getElementById('login-screen').classList.remove('flex');
+                        document.getElementById('admin-panel').classList.remove('hidden');
+                        loadAdminData();
+                    } else {
+                        await signOut(auth);
+                        document.getElementById('loader').style.display = 'none';
+                        document.getElementById('login-screen').classList.remove('hidden');
+                        document.getElementById('login-screen').classList.add('flex');
+                    }
+                } catch(e) {
+                    await signOut(auth);
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('login-screen').classList.remove('hidden');
+                    document.getElementById('login-screen').classList.add('flex');
+                }
+            } else {
+                if(user && user.isAnonymous) { await signOut(auth); }
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('login-screen').classList.remove('hidden');
+                document.getElementById('login-screen').classList.add('flex');
+            }
+        });
+
+        const swapItems = (arr, idx1, idx2) => { [arr[idx1], arr[idx2]] = [arr[idx2], arr[idx1]]; };
+
+        document.addEventListener('input', e => {
+            if(e.target.dataset.action === 'inputChange') {
+                const { key, idx, field } = e.target.dataset;
+                storeData[key][idx][field] = e.target.value;
+            }
+            if(e.target.id === 'inp-logo') storeData.settings.logo = e.target.value;
+        });
+
+        document.addEventListener('change', async e => {
+            if(e.target.dataset.action === 'changeRole') {
+                const uid = e.target.dataset.uid;
+                const newRole = e.target.value;
+                try {
+                    await updateDoc(doc(db, 'users', uid), { role: newRole });
+                    showToast(`تم تغيير الرتبة بنجاح إلى ${newRole === 'admin' ? 'أدمن' : 'مستخدم'}`);
+                } catch(err) {
+                    showToast('خطأ: لا تملك الصلاحية للتعديل', true);
+                }
+            }
+        });
+
+        document.addEventListener('click', async e => {
+            const btn = e.target.closest('[data-action]'); if(!btn) return;
+            const action = btn.dataset.action;
+
+            if (action === 'login') {
+                const email = document.getElementById('admin-email').value;
+                const pass = document.getElementById('admin-pass').value;
+                if(!email || !pass) return showError('أدخل الإيميل والباسورد أولاً.');
+                
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                
+                try {
+                    const userCred = await signInWithEmailAndPassword(auth, email, pass);
+                    const userDocRef = doc(db, 'users', userCred.user.uid);
+                    const userDoc = await getDoc(userDocRef);
+                    
+                    if(userDoc.exists() && userDoc.data().role === 'admin') {
+                        document.getElementById('login-screen').classList.add('hidden');
+                        document.getElementById('login-screen').classList.remove('flex');
+                        document.getElementById('admin-panel').classList.remove('hidden');
+                        showToast('تم تسجيل الدخول بنجاح كأدمن.');
+                        loadAdminData();
+                    } else {
+                        showError('مرفوض: الحساب لا يمتلك صلاحية (أدمن).');
+                        await signOut(auth);
+                    }
+                } catch (err) {
+                    showError('بيانات الدخول غير صحيحة.');
+                } finally {
+                    btn.innerHTML = originalText;
+                }
+            }
+            else if (action === 'register') {
+                const email = document.getElementById('admin-email').value;
+                const pass = document.getElementById('admin-pass').value;
+                if(!email || !pass) return showError('أدخل الإيميل والباسورد لإنشاء حساب.');
+
+                const originalText = btn.innerHTML;
+                btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+                
+                try {
+                    const userCred = await createUserWithEmailAndPassword(auth, email, pass);
+                    const userDocRef = doc(db, 'users', userCred.user.uid);
+                    await setDoc(userDocRef, { email: email, role: 'user' });
+                    
+                    showError('تم التسجيل بنجاح. اطلب من مدير النظام ترقية حسابك لتدخل.');
+                    await signOut(auth);
+                } catch (err) {
+                    showError('البريد مستخدم من قبل، أو الباسورد ضعيف.');
+                } finally {
+                    btn.innerHTML = originalText;
+                }
+            }
+            else if (action === 'logout') {
+                await signOut(auth);
+                window.location.reload();
+            }
+            else if (action === 'switchTab') {
+                document.querySelectorAll('.admin-tab').forEach(t => t.classList.add('hidden'));
+                document.querySelectorAll('.admin-tab-btn').forEach(b => b.classList.remove('active'));
+                document.getElementById(btn.dataset.tab).classList.remove('hidden');
+                btn.classList.add('active');
+            }
+            else if (action === 'toggleStar') {
+                const { key, idx } = btn.dataset;
+                storeData[key][idx].starred = !storeData[key][idx].starred;
+                if(key === 'accountsForSale') renderAccounts(); else renderList(key);
+            }
+            else if (action === 'addItem') {
+                const key = btn.dataset.key;
+                storeData[key].push({ name: "", price: "", starred: false }); renderList(key);
+            }
+            else if (action === 'addAccount') {
+                storeData.accountsForSale.push({ title: "", price: "", desc: "", img: "", starred: false }); renderAccounts();
+            }
+            else if (action === 'delItem') {
+                if(confirm('متأكد من الحذف؟')) {
+                    const { key, idx } = btn.dataset;
+                    storeData[key].splice(parseInt(idx), 1);
+                    if(key === 'accountsForSale') renderAccounts(); else renderList(key);
+                }
+            }
+            else if (action === 'moveUp') {
+                const { key, idx } = btn.dataset; const index = parseInt(idx);
+                if (index > 0) { swapItems(storeData[key], index, index - 1); if(key === 'accountsForSale') renderAccounts(); else renderList(key); }
+            }
+            else if (action === 'moveDown') {
+                const { key, idx } = btn.dataset; const index = parseInt(idx);
+                if (index < storeData[key].length - 1) { swapItems(storeData[key], index, index + 1); if(key === 'accountsForSale') renderAccounts(); else renderList(key); }
+            }
+            else if (action === 'saveAll') {
+                const originalText = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> جاري الحفظ...`;
+                try {
+                    await setDoc(storeDocRef, storeData);
+                    btn.innerHTML = `<i class="fa-solid fa-check"></i> تم النشر بنجاح!`;
+                    btn.classList.remove('from-emerald-600', 'to-green-500'); btn.classList.add('from-red-600', 'to-red-500');
+                    setTimeout(() => {
+                        btn.innerHTML = originalText;
+                        btn.classList.add('from-emerald-600', 'to-green-500'); btn.classList.remove('from-red-600', 'to-red-500');
+                    }, 2000);
+                } catch (error) {
+                    alert('فشل في الحفظ: تأكد من صلاحيات الفايربيس.');
+                    btn.innerHTML = originalText;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
